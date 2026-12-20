@@ -236,7 +236,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 const match=(p,v)=>(v.startsWith('a-')?p.id===v.slice(2):!v||(C.includes(v)&&(p.c||[]).includes(v))||(v==='decisions'&&p.dec)||p.cat===v);
 const label=p=>p.cat==='actualite'?t().pays[(p.c||['monde'])[0]]:t().cats[p.cat];
 const kind=p=>p.dec?'dec':p.cat;
-const purl=p=>location.origin+location.pathname+'?lang='+lang+'#a-'+p.id;
+const purl=p=>/(^|\.)pasdetatdame\.org$/.test(location.hostname)?'https://pasdetatdame.org/'+(lang==='en'?'en/':'')+'a/'+p.id+'.html':location.origin+location.pathname+'?lang='+lang+'#a-'+p.id;
 const ptitle=p=>{const x=tx(p),n=x.indexOf('\n');return (n>0?x.slice(0,n):x).slice(0,200)};
 const enc=encodeURIComponent;
 const shareLinks=p=>{const u=enc(purl(p)),tt=enc(ptitle(p));return [['X',`https://x.com/intent/post?text=${tt}&url=${u}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['LinkedIn',`https://www.linkedin.com/sharing/share-offsite/?url=${u}`],['WhatsApp',`https://wa.me/?text=${tt}%20${u}`],['Telegram',`https://t.me/share/url?url=${u}&text=${tt}`]].map(([n,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}</a>`).join('')+`<button data-a="copy">${t().copy}</button>`};
