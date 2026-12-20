@@ -11,6 +11,7 @@ P = json.load(open(os.path.join(ROOT, 'posts.json'), encoding='utf-8'))
 
 NAME = "Pas d'état d'âme"
 DEF_IMG = SITE + '/og-2026.jpg'
+FL = {'suisse':'🇨🇭','france':'🇫🇷','allemagne':'🇩🇪','angleterre':'🇬🇧','italie':'🇮🇹','espagne':'🇪🇸','portugal':'🇵🇹','belgique':'🇧🇪','canada':'🇨🇦','usa':'🇺🇸','argentine':'🇦🇷','australie':'🇦🇺','russie':'🇷🇺'}
 URL_RE = re.compile(r'https?://\S+')
 SRC_RE = re.compile(r'^\s*Sources?\s*:', re.I)
 
@@ -44,6 +45,8 @@ def cut(s, n):
 
 def page(p, lang):
     text = p.get('text') if lang == 'fr' else (p.get(lang) or p.get('text'))
+    if text and text.startswith('📊'):
+        text = (p.get('fl') or FL.get((p.get('c') or [''])[0]) or '🌍') + text[1:]
     title, desc = parts(text)
     if p.get('cat') == 'quiz':
         desc = ''  # ne rien dévoiler, la question est dans le titre

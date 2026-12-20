@@ -233,7 +233,7 @@ try{const q=new URLSearchParams(location.search).get('lang')||localStorage.getIt
 if(lang==='fr'&&!localStorage_ok()&&!new URLSearchParams(location.search).get('lang')){const n=(navigator.language||'').slice(0,2);if(n==='en')lang=n}
 function localStorage_ok(){try{return !!localStorage.getItem('lang')}catch(e){return false}}
 const t=()=>T[lang];
-const tx=p=>lang==='fr'?p.text:(p[lang]||p.text);
+const tx=p=>{const x=lang==='fr'?p.text:(p[lang]||p.text);return x&&x.startsWith('📊')?(p.fl||FL[(p.c||[])[0]]||'🌍')+x.slice(2):x};
 const an=p=>lang==='fr'?p.answer:(p['a'+lang]||p.answer);
 const fmt=d=>new Date(d).toLocaleDateString(t().loc,{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'});
 let P=[],shown=30;
@@ -272,7 +272,7 @@ function chrome(){
  $('q').placeholder=t().ph;
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  const f=P.find(p=>p.cat==='chiffres');
- if(f){const fe=f.fl||FL[(f.c||[])[0]]||'';$('feat').innerHTML=`<div class="k">${fe?flag(fe)+' ':''}${t().last} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p><a href="#chiffres">${t().allc}</a></p>`;}
+ if(f){$('feat').innerHTML=`<div class="k">${t().last} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p><a href="#chiffres">${t().allc}</a></p>`;}
 }
 function draw(){
  const v=view(),r=rows(),k=Math.max(0,K.indexOf(v)),ci=C.indexOf(v);
