@@ -230,7 +230,7 @@ const enc=encodeURIComponent;
 const shareLinks=p=>{const u=enc(purl(p)),tt=enc(ptitle(p));return [['X',`https://x.com/intent/post?text=${tt}&url=${u}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['LinkedIn',`https://www.linkedin.com/sharing/share-offsite/?url=${u}`],['WhatsApp',`https://wa.me/?text=${tt}%20${u}`],['Telegram',`https://t.me/share/url?url=${u}&text=${tt}`]].map(([n,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}</a>`).join('')+`<button data-a="copy">${t().copy}</button>`};
 const card=(p,i)=>{const x=tx(p),a=an(p),n=x.indexOf('\n'),hd=n>0?x.slice(0,n):x,bd=n>0?x.slice(n).replace(/^\n+/,''):'',long=x.length>700&&!view().startsWith('a-');return `<article class="post${long?' clip':''}" data-k="${kind(p)}" data-i="${i}">
 ${p.img?`<img class="thumb" src="${esc(p.img.replace(/([?&])w=\d+/,'$1w=800'))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}
-<div class="meta"><b>${esc(label(p))}</b><span>${fmt(p.date)}</span>${p.w&&CUR[(p.c||[])[0]]?`<span class="wb">💸 ${money(p.w,CUR[p.c[0]])}</span>`:''}</div>
+<div class="meta"><b>${p.fl?flag(p.fl)+' ':''}${esc(label(p))}</b><span>${fmt(p.date)}</span>${p.w&&CUR[(p.c||[])[0]]?`<span class="wb">💸 ${money(p.w,CUR[p.c[0]])}</span>`:''}</div>
 ${p.dec?`<span class="stamp" aria-hidden="true">${t().stamp}</span>`:''}
 <p class="txt"><strong class="lead">${link(hd)}</strong>${link(bd)}</p>
 ${long?`<button data-a="open">${t().read}</button>`:''}
