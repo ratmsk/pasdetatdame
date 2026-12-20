@@ -47,6 +47,9 @@ def page(p, lang):
     text = p.get('text') if lang == 'fr' else (p.get(lang) or p.get('text'))
     if text and text.startswith('📊'):
         text = (p.get('fl') or FL.get((p.get('c') or [''])[0]) or '🌍') + text[1:]
+    if p.get('cat') == 'quiz' and text:
+        text = re.sub(r'(?im)^\s*(Répondez en commentaire|Answer in the comments)[^\n]*$', '', text)
+        text = re.sub(r'(?im)^\s*#QuizLibre\s*$', '', text)
     title, desc = parts(text)
     if p.get('cat') == 'quiz':
         desc = ''  # ne rien dévoiler, la question est dans le titre

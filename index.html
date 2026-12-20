@@ -233,8 +233,9 @@ try{const q=new URLSearchParams(location.search).get('lang')||localStorage.getIt
 if(lang==='fr'&&!localStorage_ok()&&!new URLSearchParams(location.search).get('lang')){const n=(navigator.language||'').slice(0,2);if(n==='en')lang=n}
 function localStorage_ok(){try{return !!localStorage.getItem('lang')}catch(e){return false}}
 const t=()=>T[lang];
-const tx=p=>{const x=lang==='fr'?p.text:(p[lang]||p.text);return x&&x.startsWith('📊')?(p.fl||FL[(p.c||[])[0]]||'🌍')+x.slice(2):x};
-const an=p=>lang==='fr'?p.answer:(p['a'+lang]||p.answer);
+const tx=p=>{const x=lang==='fr'?p.text:(p[lang]||p.text);const y=x&&x.startsWith('📊')?(p.fl||FL[(p.c||[])[0]]||'🌍')+x.slice(2):x;return p.cat==='quiz'?qclean(y):y};
+const qclean=x=>x&&x.replace(/^\s*(Répondez en commentaire|Answer in the comments)[^\n]*$/gim,'').replace(/^\s*#QuizLibre\s*$/gim,'').replace(/Réponse au quiz d'hier\s*:/g,'Réponse :').replace(/Answer to yesterday's quiz\s*:/g,'Answer:').replace(/\n{3,}/g,'\n\n').trim();
+const an=p=>qclean(lang==='fr'?p.answer:(p['a'+lang]||p.answer));
 const fmt=d=>new Date(d).toLocaleDateString(t().loc,{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'});
 let P=[],shown=30;
 let cur=(()=>{try{return (location.hash||'#').slice(1)}catch(e){return ''}})();
