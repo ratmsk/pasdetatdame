@@ -95,6 +95,21 @@ button:hover{background:var(--ink);color:var(--bg)}
 .ans{margin:12px 20px 0;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--violet) 16%,var(--card));white-space:pre-wrap;overflow-wrap:anywhere}
 #more{display:block;margin:34px auto 0;background:var(--yel);color:#111;border-color:#111;font-size:16px;padding:12px 28px}
 .empty{color:var(--soft)}
+
+#board{margin-bottom:34px}
+#board h2{font-size:clamp(30px,4vw,48px);margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tiles a{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:#111114;color:#f3f1e8;border-radius:18px;padding:16px 18px;border:2px solid #111114;transition:transform .15s,box-shadow .15s}
+.tiles a:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red)}
+.tiles span{font-weight:800;font-size:15px}
+.tiles b{font-size:clamp(30px,3.4vw,40px);font-weight:900;font-variation-settings:'wdth' 70;color:var(--yel);line-height:1}
+.tiles small{font-size:13px;color:#b9b9c2}
+.meth{font-size:13px;color:var(--soft);max-width:90ch;margin:12px 0 0}
+#tot{width:100%;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;background:#111114;color:#f3f1e8;border-radius:18px;padding:16px 20px;border-left:10px solid var(--yel)}
+#tot b{font-size:clamp(34px,5vw,60px);font-weight:900;font-variation-settings:'wdth' 68;color:var(--yel);line-height:1}
+#tot span{font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.03em}
+#tot small{grid-column:1/-1;color:#b9b9c2;font-size:13px}
+.wb{margin-left:auto;font-weight:900;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px}
 footer{background:#111114;color:#c9c9d0;font-size:14px}
 footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 footer svg{width:34px;height:34px;flex:none}
@@ -123,12 +138,14 @@ footer svg{width:34px;height:34px;flex:none}
 </div></section>
 
 <main class="band"><div class="wrap">
+<section id="board" hidden></section>
 <div class="countries"><span id="by"></span><div id="cn"></div></div>
 <div class="tools">
 <h2 id="h"></h2>
 <label for="q" style="position:absolute;left:-9999px" data-t="search"></label>
 <input id="q" type="search">
 <p id="dd" hidden></p>
+<div id="tot" hidden></div>
 <div id="count"></div>
 </div>
 <div class="grid" id="list"></div>
@@ -143,13 +160,18 @@ footer svg{width:34px;height:34px;flex:none}
 <script>
 {
 const T={
-fr:{loc:'fr-CH',title:"Pas d'état d'âme",logo:"Pas d'<i>état</i> d'âme",h1:"Vous payez,|ils gaspillent.",h2b:"Vous votez,|ils dérapent.",stamp:"Absurde",sub:"Ce que coûtent vraiment les décisions publiques : audits, budgets, dérapages, interdictions absurdes. Chiffres et sources à l'appui.",s1:'publications',s2:'sur la Suisse',s3:'chiffres et quiz',search:'Rechercher',ph:'Rechercher : Berne, hôpital, TVA…',more:'Voir plus',foot:"Chaque publication est reproduite avec sa source, en français et traduite en allemand et en anglais.",
+fr:{tot:'gaspillés ou en dépassement de budget',totn:'dans {n} articles chiffrés',meth:"Somme des pertes, dépassements de budget, fraudes constatées et dépenses inutiles chiffrés dans nos articles, d'après leurs sources. Chaque dossier n'est compté qu'une fois : c'est un ordre de grandeur, pas une comptabilité.",board:'Le compteur du gaspillage',mondeNo:'Pas de total pour le reste du monde : les montants y sont dans des devises différentes.',loc:'fr-CH',title:"Pas d'état d'âme",logo:"Pas d'<i>état</i> d'âme",h1:"Vous payez,|ils gaspillent.",h2b:"Vous votez,|ils dérapent.",stamp:"Absurde",sub:"Ce que coûtent vraiment les décisions publiques : audits, budgets, dérapages, interdictions absurdes. Chiffres et sources à l'appui.",s1:'publications',s2:'sur la Suisse',s3:'chiffres et quiz',search:'Rechercher',ph:'Rechercher : Berne, hôpital, TVA…',more:'Voir plus',foot:"Chaque publication est reproduite avec sa source, en français et traduite en allemand et en anglais.",
  v:['Tout','Décisions politiques','Chiffres','Idées','Quiz'],all:'Toutes les publications',dd:'Interdictions absurdes, normes inutiles et solutions à côté de la plaque, réellement mises en place par des élus et des administrations.',one:'publication',many:'publications',none:'Aucune publication ne correspond.',err:'Impossible de charger les publications.',read:'Lire la suite',ans:'Voir la réponse',hide:'Masquer la réponse',last:'Dernier chiffre',allc:'Tous les chiffres →',news:'Actualité',cats:{chiffres:'Chiffres',idees:'Idées',quiz:'Quiz'},pays:{suisse:'Suisse',france:'France',allemagne:'Allemagne',angleterre:'Angleterre',italie:'Italie',espagne:'Espagne',portugal:'Portugal',usa:'USA',monde:'Monde'},by:'Par pays',soon:'Pas encore de publication sur ce pays. Les prochaines arriveront ici.',col:['Date','Rubrique','Texte','Réponse']},
-de:{loc:'de-CH',title:'Ohne Staat und Skrupel',logo:'Ohne <i>Staat</i> und Skrupel',h1:'Du zahlst,|sie verschwenden.',h2b:'Du wählst,|sie entgleisen.',stamp:'Absurd',sub:'Was öffentliche Entscheide wirklich kosten: Prüfberichte, Budgets, Kostenüberschreitungen, absurde Verbote. Mit Zahlen und Quellen belegt.',s1:'Beiträge',s2:'zur Schweiz',s3:'Zahlen und Quiz',search:'Suchen',ph:'Suchen: Bern, Spital, MWST…',more:'Mehr anzeigen',foot:'Jeder Beitrag wird mit seiner Quelle wiedergegeben, im französischen Original und auf Deutsch und Englisch übersetzt.',
+de:{tot:'verschwendet oder über Budget',totn:'in {n} bezifferten Beiträgen',meth:'Summe der Verluste, Budgetüberschreitungen, festgestellten Betrugsfälle und unnötigen Ausgaben, die in unseren Beiträgen beziffert sind, gemäss ihren Quellen. Jedes Dossier wird nur einmal gezählt: Es ist eine Grössenordnung, keine Buchhaltung.',board:'Der Verschwendungszähler',mondeNo:'Keine Summe für die übrige Welt: Die Beträge lauten dort auf verschiedene Währungen.',loc:'de-CH',title:'Ohne Staat und Skrupel',logo:'Ohne <i>Staat</i> und Skrupel',h1:'Du zahlst,|sie verschwenden.',h2b:'Du wählst,|sie entgleisen.',stamp:'Absurd',sub:'Was öffentliche Entscheide wirklich kosten: Prüfberichte, Budgets, Kostenüberschreitungen, absurde Verbote. Mit Zahlen und Quellen belegt.',s1:'Beiträge',s2:'zur Schweiz',s3:'Zahlen und Quiz',search:'Suchen',ph:'Suchen: Bern, Spital, MWST…',more:'Mehr anzeigen',foot:'Jeder Beitrag wird mit seiner Quelle wiedergegeben, im französischen Original und auf Deutsch und Englisch übersetzt.',
  v:['Alle','Politische Entscheide','Zahlen','Ideen','Quiz'],all:'Alle Beiträge',dd:'Absurde Verbote, unnötige Vorschriften und Lösungen, die am Problem vorbeigehen, tatsächlich umgesetzt von Politik und Verwaltung.',one:'Beitrag',many:'Beiträge',none:'Kein Beitrag entspricht der Suche.',err:'Die Beiträge konnten nicht geladen werden.',read:'Weiterlesen',ans:'Antwort anzeigen',hide:'Antwort ausblenden',last:'Neueste Zahl',allc:'Alle Zahlen →',news:'Aktuell',cats:{chiffres:'Zahlen',idees:'Ideen',quiz:'Quiz'},pays:{suisse:'Schweiz',france:'Frankreich',allemagne:'Deutschland',angleterre:'England',italie:'Italien',espagne:'Spanien',portugal:'Portugal',usa:'USA',monde:'Welt'},by:'Nach Land',soon:'Noch keine Beiträge zu diesem Land. Die nächsten erscheinen hier.',col:['Datum','Rubrik','Text','Antwort']},
-en:{loc:'en-GB',title:'No State of Mind',logo:'No <i>State</i> of Mind',h1:'You pay,|they waste.',h2b:'You vote,|they go off the rails.',stamp:'Absurd',sub:'What public decisions really cost: audits, budgets, overruns, absurd bans. Backed by figures and sources.',s1:'posts',s2:'on Switzerland',s3:'figures and quizzes',search:'Search',ph:'Search: Bern, hospital, VAT…',more:'Show more',foot:'Each post is reproduced with its source, in the French original and translated into German and English.',
+en:{tot:'wasted or over budget',totn:'across {n} posts with figures',meth:'Sum of losses, budget overruns, proven fraud and pointless spending quantified in our posts, based on their sources. Each case is counted once: it is an order of magnitude, not an accounting.',board:'The waste counter',mondeNo:'No total for the rest of the world: amounts there are in different currencies.',loc:'en-GB',title:'No State of Mind',logo:'No <i>State</i> of Mind',h1:'You pay,|they waste.',h2b:'You vote,|they go off the rails.',stamp:'Absurd',sub:'What public decisions really cost: audits, budgets, overruns, absurd bans. Backed by figures and sources.',s1:'posts',s2:'on Switzerland',s3:'figures and quizzes',search:'Search',ph:'Search: Bern, hospital, VAT…',more:'Show more',foot:'Each post is reproduced with its source, in the French original and translated into German and English.',
  v:['All','Political decisions','Figures','Ideas','Quiz'],all:'All posts',dd:'Absurd bans, pointless rules and solutions that miss the problem, actually put in place by politicians and administrations.',one:'post',many:'posts',none:'No post matches.',err:'The posts could not be loaded.',read:'Read more',ans:'Show the answer',hide:'Hide the answer',last:'Latest figure',allc:'All figures →',news:'News',cats:{chiffres:'Figures',idees:'Ideas',quiz:'Quiz'},pays:{suisse:'Switzerland',france:'France',allemagne:'Germany',angleterre:'England',italie:'Italy',espagne:'Spain',portugal:'Portugal',usa:'USA',monde:'World'},by:'By country',soon:'No posts on this country yet. New ones will appear here.',col:['Date','Section','Text','Answer']}};
 const FL={suisse:'🇨🇭',france:'🇫🇷',allemagne:'🇩🇪',angleterre:'🇬🇧',italie:'🇮🇹',espagne:'🇪🇸',portugal:'🇵🇹',usa:'🇺🇸',monde:'🌍'};
+const CUR={suisse:'CHF',france:'EUR',allemagne:'EUR',angleterre:'GBP',italie:'EUR',espagne:'EUR',portugal:'EUR',usa:'USD'};
+const SYM={CHF:'CHF',EUR:'€',GBP:'£',USD:'$'};
+const money=(m,c)=>{const nl={fr:'fr-FR',de:'de-CH',en:'en-GB'}[lang],big=m>=1000,v=big?m/1000:m,n=new Intl.NumberFormat(nl,{maximumFractionDigits:v>=100?0:1}).format(v),u={fr:big?'Md':'M',de:big?'Mrd.':'Mio.',en:big?'bn':'m'}[lang],y=SYM[c];
+ return lang==='en'?(c==='CHF'?`CHF ${n}${u}`:`${y}${n}${u}`):(c==='CHF'?`${n} ${u} CHF`:`${n} ${u} ${y}`)};
+const tot=c=>{const r=P.filter(p=>p.w&&(p.c||[])[0]===c);return{s:r.reduce((a,p)=>a+p.w,0),n:r.length}};
 const C=['suisse','france','allemagne','angleterre','italie','espagne','portugal','usa','monde'];
 const K=['','decisions','chiffres','idees','quiz'];
 const $=i=>document.getElementById(i);
@@ -174,7 +196,7 @@ const label=p=>p.cat==='actualite'?t().pays[(p.c||['monde'])[0]]:t().cats[p.cat]
 const kind=p=>p.dec?'dec':p.cat;
 const card=(p,i)=>{const x=tx(p),a=an(p),n=x.indexOf('\n'),hd=n>0?x.slice(0,n):x,bd=n>0?x.slice(n).replace(/^\n+/,''):'',long=x.length>700;return `<article class="post${long?' clip':''}" data-k="${kind(p)}" data-i="${i}">
 ${p.img?`<img class="thumb" src="${esc(p.img.replace(/([?&])w=\d+/,'$1w=800'))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}
-<div class="meta"><b>${esc(label(p))}</b><span>${fmt(p.date)}</span></div>
+<div class="meta"><b>${esc(label(p))}</b><span>${fmt(p.date)}</span>${p.w&&CUR[(p.c||[])[0]]?`<span class="wb">💸 ${money(p.w,CUR[p.c[0]])}</span>`:''}</div>
 ${p.dec?`<span class="stamp" aria-hidden="true">${t().stamp}</span>`:''}
 <p class="txt"><strong class="lead">${link(hd)}</strong>${link(bd)}</p>
 ${long?`<button data-a="open">${t().read}</button>`:''}
@@ -197,6 +219,8 @@ function draw(){
  $('by').textContent=t().by;
  $('cn').innerHTML=C.map(c=>`<a href="#${c}" aria-current="${c===v}"><span aria-hidden="true">${flag(FL[c])}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
  $('dd').hidden=v!=='decisions';$('dd').textContent=t().dd;
+ const tb=$('tot');if(ci>=0){tb.hidden=false;if(CUR[v]){const x=tot(v);tb.innerHTML=`<b>${money(x.s,CUR[v])}</b><span>${esc(t().tot)}<br>${esc(t().totn.replace('{n}',x.n))}</span><small>${esc(t().meth)}</small>`}else tb.innerHTML=`<small>${esc(t().mondeNo)}</small>`}else tb.hidden=true;
+ const bd=$('board');bd.hidden=!!v||!P.length;if(!bd.hidden)bd.innerHTML=`<h2>${esc(t().board)}</h2><div class="tiles">${Object.keys(CUR).map(c=>[c,tot(c)]).sort((a,b)=>b[1].s-a[1].s).map(([c,x])=>`<a href="#${c}"><span>${flag(FL[c])} ${esc(t().pays[c])}</span><b>${money(x.s,CUR[c])}</b><small>${esc(t().totn.replace('{n}',x.n))}</small></a>`).join('')}</div><p class="meth">${esc(t().tot)} · ${esc(t().meth)}</p>`;
  $('count').textContent=r.length+' '+(r.length>1?t().many:t().one);
  $('list').innerHTML=r.length?r.slice(0,shown).map(p=>card(p,P.indexOf(p))).join(''):`<p class="empty">${ci>=0&&!$('q').value.trim()?t().soon:t().none}</p>`;
  $('more').hidden=r.length<=shown;
