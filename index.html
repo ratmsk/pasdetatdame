@@ -78,15 +78,15 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .post{--c:var(--blue);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:0 0 18px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
 .post:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--c)}
 .post[data-k=chiffres]{--c:var(--yel)}.post[data-k=idees]{--c:var(--green)}.post[data-k=quiz]{--c:var(--violet)}.post[data-k=gauchiste]{--c:var(--red)}.post[data-k=dec]{--c:var(--red)}
+.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2px solid var(--line);background:color-mix(in srgb,var(--c) 25%,var(--card))}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft);padding:12px 20px;border-bottom:2px solid var(--line);background:color-mix(in srgb,var(--c) 18%,var(--card));margin-bottom:14px}
 .meta b{background:var(--c);color:#111;padding:3px 10px;border-radius:999px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 .post[data-k=dec] .meta b,.post[data-k=gauchiste] .meta b,.post[data-k=actualite] .meta b{color:#fff}
 .post[data-k=actualite] .meta b{background:var(--blue)}
-.stamp{position:absolute;right:14px;top:52px;transform:rotate(-12deg);border:3px solid var(--red);color:var(--red);font-weight:900;font-stretch:75%;font-size:15px;letter-spacing:.08em;padding:2px 8px;border-radius:6px;text-transform:uppercase;opacity:.85;pointer-events:none}
+.stamp{position:absolute;right:14px;top:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:rotate(-12deg);border:3px solid var(--red);color:var(--red);font-weight:900;font-stretch:75%;font-size:15px;letter-spacing:.08em;padding:2px 8px;border-radius:6px;text-transform:uppercase;opacity:.85;pointer-events:none}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:0 20px}
 .lead{display:block;font-weight:800;font-size:18px;line-height:1.3;margin-bottom:10px;white-space:pre-wrap}
-.post[data-k=dec] .lead{padding-right:84px}
-@media(max-width:500px){.post[data-k=dec] .lead{padding-right:0;padding-top:22px}.stamp{top:50px}}
+
 .post.clip .txt{max-height:300px;overflow:hidden;mask-image:linear-gradient(#000 70%,transparent)}
 .post button{margin:12px 20px 0}
 button{font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.04em;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
@@ -171,6 +171,7 @@ const match=(p,v)=>!v||(C.includes(v)&&(p.c||[]).includes(v))||(v==='decisions'&
 const label=p=>p.cat==='actualite'?t().pays[(p.c||['monde'])[0]]:t().cats[p.cat];
 const kind=p=>p.dec?'dec':p.cat;
 const card=(p,i)=>{const x=tx(p),a=an(p),n=x.indexOf('\n'),hd=n>0?x.slice(0,n):x,bd=n>0?x.slice(n).replace(/^\n+/,''):'',long=x.length>700;return `<article class="post${long?' clip':''}" data-k="${kind(p)}" data-i="${i}">
+${p.img?`<img class="thumb" src="${esc(p.img.replace(/([?&])w=\d+/,'$1w=800'))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}
 <div class="meta"><b>${esc(label(p))}</b><span>${fmt(p.date)}</span></div>
 ${p.dec?`<span class="stamp" aria-hidden="true">${t().stamp}</span>`:''}
 <p class="txt"><strong class="lead">${link(hd)}</strong>${link(bd)}</p>
