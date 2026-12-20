@@ -154,7 +154,12 @@ footer svg{width:34px;height:34px;flex:none}
 #page textarea{min-height:170px;resize:vertical}#page form button{justify-self:start;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 26px;font-weight:900;font-size:16px;cursor:pointer}
 #page .note{font-size:13px;color:var(--mut,#777)}#page .hp{position:absolute;left:-9999px}#fmsg{font-weight:800}
 </style>
-<script>window.goatcounter={path:function(p){return p+(location.hash||'')}}</script>
+<script>window.goatcounter={path:function(p){return p+(location.hash||'')}};
+(function(){try{var q=new URLSearchParams(location.search),m=null;
+if(q.has('nocount')){localStorage.setItem('skipgc','t');m='Visites de ce navigateur non comptées. / Visits from this browser are not counted.'}
+else if(q.has('count')){localStorage.removeItem('skipgc');m='Visites de ce navigateur à nouveau comptées. / Visits from this browser are counted again.'}
+if(m){q.delete('nocount');q.delete('count');var r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash);
+addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#ffd400;padding:10px 16px;border-radius:8px;font:700 14px system-ui,sans-serif;z-index:9999';document.body.appendChild(d);setTimeout(function(){d.remove()},5000)})}}catch(e){}})();</script>
 <script data-goatcounter="https://pasdetatdame.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
