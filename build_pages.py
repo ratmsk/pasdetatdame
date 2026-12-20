@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(ROOT, 'posts.json'), encoding='utf-8'))
 
 NAME = "Pas d'état d'âme"
-DEF_IMG = SITE + '/og.png'
+DEF_IMG = SITE + '/og-2026.jpg'
 URL_RE = re.compile(r'https?://\S+')
 SRC_RE = re.compile(r'^\s*Sources?\s*:', re.I)
 
