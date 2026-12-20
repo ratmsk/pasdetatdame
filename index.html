@@ -261,7 +261,7 @@ function draw(){
  $('h').textContent=v.startsWith('a-')?t().one1:ci>=0?t().pays[v]:k?t().v[k]:t().all;
  $('back').hidden=!v.startsWith('a-');$('back').textContent=t().allp;
  $('by').textContent=t().by;
- $('cn').innerHTML=C.map(c=>`<a href="#${c}" aria-current="${c===v}"><span aria-hidden="true">${flag(FL[c])}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
+ $('cn').innerHTML=C.map(c=>`<a href="#${c===v?'':c}" aria-current="${c===v}"${c===v?` title="${esc(t().all)}"`:''}><span aria-hidden="true">${flag(FL[c])}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
  $('dd').hidden=v!=='decisions';$('dd').textContent=t().dd;
  const tb=$('tot');if(ci>=0){tb.hidden=false;if(CUR[v]){const x=tot(v);tb.innerHTML=`<b>${money(x.s,CUR[v])}</b><span>${esc(t().tot)}<br>${esc(t().totn.replace('{n}',x.n))}</span><small>${esc(t().meth)}</small>`}else tb.innerHTML=`<small>${esc(t().mondeNo)}</small>`}else tb.hidden=true;
  const pg=v==='apropos'||v==='contact',pe=$('page');pe.hidden=!pg;if(pg){page(v);['board','list','more','back','tot'].forEach(i=>$(i).hidden=true);document.querySelector('.countries').hidden=true;document.querySelector('.tools').hidden=true;return}
