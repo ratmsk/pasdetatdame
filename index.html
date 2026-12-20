@@ -144,7 +144,7 @@ button:hover{background:var(--ink);color:var(--bg)}
 footer{background:#111114;color:#c9c9d0;font-size:14px}
 footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 footer svg{width:34px;height:34px;flex:none}
-.fx{margin:0;width:100%;color:#f3f1e8;font-weight:700}.fx a{color:var(--yel);font-weight:800;text-decoration:none;border-bottom:3px solid var(--yel)}.fx a[aria-label="X"]{border-bottom:0;display:inline-block;line-height:1}footer .fx svg{width:13px;height:13px}.fl2{margin:0 0 0 auto;display:flex;gap:18px}.fl2 a{color:#f3f1e8;font-weight:800;text-decoration:none;border-bottom:3px solid var(--yel)}
+.fx{margin:0;width:100%;color:#f3f1e8;font-weight:700}#h .hf{display:inline-block;margin-right:.3em;vertical-align:.04em}#h .hf .fl{width:1em;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);vertical-align:-.06em}.fx a{color:var(--yel);font-weight:800;text-decoration:none;border-bottom:3px solid var(--yel)}.fx a[aria-label="X"]{border-bottom:0;display:inline-block;line-height:1}footer .fx svg{width:13px;height:13px}.fl2{margin:0 0 0 auto;display:flex;gap:18px}.fl2 a{color:#f3f1e8;font-weight:800;text-decoration:none;border-bottom:3px solid var(--yel)}
 #page{max-width:72ch}#page h2{font-size:clamp(34px,5vw,56px);margin:0 0 18px}#page h3{font-size:20px;margin:26px 0 6px;text-transform:uppercase;font-weight:900;font-stretch:80%}#page p{line-height:1.6;margin:0 0 10px}
 #page form{display:grid;gap:14px;margin-top:22px}#page label{display:grid;gap:6px;font-weight:800;font-size:14px}
 #page input,#page select,#page textarea{font:inherit;font-weight:400;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
@@ -269,7 +269,7 @@ function chrome(){
 function draw(){
  const v=view(),r=rows(),k=Math.max(0,K.indexOf(v)),ci=C.indexOf(v);
  $('nav').innerHTML=K.map((c,n)=>`<a href="#${c}" aria-current="${c===v}">${esc(t().v[n])}</a>`).join('');
- $('h').textContent=v.startsWith('a-')?t().one1:ci>=0?t().pays[v]:k?t().v[k]:t().all;
+ if(ci>=0)$('h').innerHTML=`<span class="hf" aria-hidden="true">${flag(FL[v])}</span>${esc(t().pays[v])}`;else $('h').textContent=v.startsWith('a-')?t().one1:k?t().v[k]:t().all;
  $('back').hidden=!v.startsWith('a-');$('back').textContent=t().allp;
  $('by').textContent=t().by;
  $('cn').innerHTML=C.map(c=>`<a href="#${c===v?'':c}" aria-current="${c===v}"${c===v?` title="${esc(t().all)}"`:''}><span aria-hidden="true">${flag(FL[c])}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
