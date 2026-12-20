@@ -78,6 +78,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .post{--c:var(--blue);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:0 0 18px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
 .post:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--c)}
 .post[data-k=chiffres]{--c:var(--yel)}.post[data-k=idees]{--c:var(--green)}.post[data-k=quiz]{--c:var(--violet)}.post[data-k=gauchiste]{--c:var(--red)}.post[data-k=dec]{--c:var(--red)}
+.fl{display:inline-block;width:1.25em;height:auto;aspect-ratio:4/3;vertical-align:-.12em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2px solid var(--line);background:color-mix(in srgb,var(--c) 25%,var(--card))}
 .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft);padding:12px 20px;border-bottom:2px solid var(--line);background:color-mix(in srgb,var(--c) 18%,var(--card));margin-bottom:14px}
 .meta b{background:var(--c);color:#111;padding:3px 10px;border-radius:999px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
@@ -153,7 +154,8 @@ const C=['suisse','france','allemagne','angleterre','italie','espagne','portugal
 const K=['','decisions','chiffres','idees','quiz','gauchiste'];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const link=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const flag=h=>h.replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu,m=>{const c=[...m].map(x=>String.fromCharCode(x.codePointAt(0)-0x1F1E6+97)).join('');return `<img class="fl" src="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${c}.svg" alt="${c.toUpperCase()}" width="20" height="15">`});
+const link=s=>flag(esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`));
 let lang='fr';
 try{const q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang');if(T[q])lang=q}catch(e){}
 if(lang==='fr'&&!localStorage_ok()&&!new URLSearchParams(location.search).get('lang')){const n=(navigator.language||'').slice(0,2);if(n==='de'||n==='en')lang=n}
@@ -193,7 +195,7 @@ function draw(){
  $('nav').innerHTML=K.map((c,n)=>`<a href="#${c}" aria-current="${c===v}">${esc(t().v[n])}</a>`).join('');
  $('h').textContent=ci>=0?t().pays[v]:k?t().v[k]:t().all;
  $('by').textContent=t().by;
- $('cn').innerHTML=C.map(c=>`<a href="#${c}" aria-current="${c===v}"><span aria-hidden="true">${FL[c]}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
+ $('cn').innerHTML=C.map(c=>`<a href="#${c}" aria-current="${c===v}"><span aria-hidden="true">${flag(FL[c])}</span>${esc(t().pays[c])}<small>${P.filter(p=>(p.c||[]).includes(c)).length}</small></a>`).join('');
  $('dd').hidden=v!=='decisions';$('dd').textContent=t().dd;
  $('count').textContent=r.length+' '+(r.length>1?t().many:t().one);
  $('list').innerHTML=r.length?r.slice(0,shown).map(p=>card(p,P.indexOf(p))).join(''):`<p class="empty">${ci>=0&&!$('q').value.trim()?t().soon:t().none}</p>`;
