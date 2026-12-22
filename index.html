@@ -11,6 +11,8 @@
 <meta property="og:url" content="https://pasdetatdame.org/">
 <link rel="canonical" href="https://pasdetatdame.org/">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="alternate" type="application/rss+xml" title="Pas d'état d'âme (FR)" href="https://pasdetatdame.org/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="No State of Mind (EN)" href="https://pasdetatdame.org/en/feed.xml">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:image" content="https://pasdetatdame.org/og-2026.jpg">
@@ -212,7 +214,7 @@ addEventListener('DOMContentLoaded',function(){var d=document.createElement('div
 <svg aria-hidden="true" style="color:#f3f1e8"><use href="#mark"/></svg>
 <p data-t="foot" style="margin:0;max-width:70ch"></p>
 <p class="fl2"><a href="#apropos" data-t="about"></a><a href="#contact" data-t="contact"></a></p>
-<p class="fx"><span data-t="follow"></span> <a href="https://x.com/D4b1d4b" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
+<p class="fx"><span data-t="follow"></span> <a href="https://x.com/D4b1d4b" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a> <a id="rss" href="/feed.xml" target="_blank" rel="noopener" aria-label="RSS" title="RSS"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><circle cx="5" cy="19" r="2.5"/><path d="M2.5 9.5v3.2a8.8 8.8 0 0 1 8.8 8.8h3.2A12 12 0 0 0 2.5 9.5zm0-6.5v3.2A15.3 15.3 0 0 1 17.8 21.5H21A18.5 18.5 0 0 0 2.5 3z"/></svg></a></p>
 </div></footer>
 
 <script>
@@ -290,7 +292,7 @@ function rows(){const v=view(),q=$('q').value.trim().toLowerCase();return P.filt
 function chrome(){
  document.documentElement.lang=lang;document.title=t().title;$('logo').innerHTML=t().logo;
  const hh=t().h1.split('|');$('h1').innerHTML=esc(hh[0])+'<br><mark>'+esc(hh[1])+'</mark>';const h2=t().h2b.split('|');$('h1b').innerHTML=esc(h2[0])+' <mark>'+esc(h2[1])+'</mark>';
- document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);try{$('rss').href=lang==='en'?'/en/feed.xml':'/feed.xml'}catch(e){}
  $('q').placeholder=t().ph;
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  const f=P.find(p=>p.dec);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Génère une page par article (a/<id>.html en français, en/a/<id>.html en anglais) :
 article complet lisible par les moteurs de recherche, avec son propre aperçu de partage
-(titre, résumé, image), plus sitemap.xml et robots.txt.
+(titre, résumé, image), plus sitemap.xml, robots.txt et les flux RSS (feed.xml, en/feed.xml).
 À relancer après chaque modification de posts.json : python3 build_pages.py"""
 import json, os, re, html, shutil
 
@@ -169,6 +169,7 @@ def page(p, lang):
 <link rel="alternate" hreflang="fr" href="{E_(url_fr)}">
 <link rel="alternate" hreflang="en" href="{E_(url_en)}">
 <link rel="alternate" hreflang="x-default" href="{E_(url_fr)}">
+<link rel="alternate" type="application/rss+xml" title="{E_(NAME)}" href="{pre}/feed.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{E_(NAME)}">
 <meta property="og:locale" content="{locale}">
@@ -233,6 +234,52 @@ def sitemap(ids):
     with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
+def rss_date(d):
+    import datetime
+    try:
+        dt = datetime.datetime.fromisoformat(d.replace('Z', '+00:00'))
+    except ValueError:
+        dt = datetime.datetime.strptime(d[:10], '%Y-%m-%d').replace(tzinfo=datetime.timezone.utc)
+    return dt.strftime('%a, %d %b %Y %H:%M:%S +0000')
+
+
+def feeds(n=50):
+    import xml.sax.saxutils as X
+    for lang, path in (('fr', 'feed.xml'), ('en', os.path.join('en', 'feed.xml'))):
+        pre = '' if lang == 'fr' else '/en'
+        self_url = f"{SITE}{pre}/feed.xml"
+        items = []
+        for p in sorted(P, key=lambda q: q.get('date', ''), reverse=True):
+            pid = str(p.get('id', ''))
+            if not re.fullmatch(r'[A-Za-z0-9_-]+', pid):
+                continue
+            text = ptext(p, lang)
+            title, desc = parts(text)
+            if p.get('cat') == 'quiz':
+                desc = ''
+            title = re.sub(r'\s+', ' ', title).strip()
+            url = f"{SITE}{pre}/a/{pid}.html"
+            img = p.get('img') or ''
+            enc = ''
+            if img.startswith('https://images.unsplash.com/') or img.startswith('https://upload.wikimedia.org/'):
+                enc = f'<enclosure url="{X.escape(img, {chr(34): "&quot;"})}" type="image/jpeg" length="0"/>'
+            cat = CAT[lang].get(p.get('cat'), '')
+            items.append(f"<item><title>{X.escape(title)}</title><link>{url}</link><guid isPermaLink=\"true\">{url}</guid>"
+                         f"<pubDate>{rss_date(p['date'])}</pubDate>" + (f"<category>{X.escape(cat)}</category>" if cat else '') +
+                         f"<description>{X.escape(cut(desc, 500))}</description>{enc}</item>")
+            if len(items) >= n:
+                break
+        T = TXT[lang]
+        ch_title = NAME if lang == 'fr' else 'No State of Mind'
+        out = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+               f"<title>{X.escape(ch_title)}</title><link>{SITE}/?lang={lang}</link>"
+               f"<description>{X.escape(T['tag'])}</description><language>{'fr' if lang == 'fr' else 'en-gb'}</language>"
+               f'<atom:link href="{self_url}" rel="self" type="application/rss+xml"/>'
+               f"<image><url>{SITE}/og.png</url><title>{X.escape(ch_title)}</title><link>{SITE}/?lang={lang}</link></image>"
+               + ''.join(items) + '</channel></rss>\n')
+        with open(os.path.join(ROOT, path), 'w', encoding='utf-8') as f:
+            f.write(out)
+
 
 def main():
     for d in ('a', os.path.join('en', 'a')):
@@ -252,6 +299,7 @@ def main():
         ids.append((pid, p['date'][:10]))
         n += 1
     sitemap(ids)
+    feeds()
     print('pages', n)
 
 
