@@ -223,7 +223,6 @@ footer{{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:v
 <p><a href="{home}">{E_(T['all'])} →</a></p>
 </main>
 <footer>{E_(NAME)} · {E_(T['tag'])}</footer>
-<script src="/consent.js"></script>
 </body></html>
 """
 
