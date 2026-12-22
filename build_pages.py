@@ -8,6 +8,10 @@ import json, os, re, html, shutil
 SITE = 'https://pasdetatdame.org'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(ROOT, 'posts.json'), encoding='utf-8'))
+import sys
+sys.path.insert(0, ROOT)
+from themes import themes as _themes  # mêmes thèmes que le filtre du site (index.html)
+TH_OF = {id(p): _themes(p) for p in P}
 
 NAME = "Pas d'état d'âme"
 DEF_IMG = SITE + '/og-2026.jpg'
@@ -113,12 +117,19 @@ def country(p):
 
 
 def related(p, lang, n=5):
-    c, mp = country(p), p.get('mp')
-    if not c and not mp:
-        return []
-    r = [q for q in P if q is not p and q.get('id') and re.fullmatch(r'[A-Za-z0-9_-]+', str(q['id']))
-         and q.get('cat') == 'actualite' and ((mp and q.get('mp') == mp) or (not mp and country(q) == c))]
-    return r[:n]
+    """Même pays d'abord (2 points), même thème ensuite (1 point), puis les plus récents."""
+    c = p.get('mp') or country(p)
+    t0 = set(TH_OF.get(id(p), []))
+    def score(q):
+        cq = q.get('mp') or country(q)
+        return (2 if c and c != 'monde' and cq == c else 0) + (1 if t0 & set(TH_OF.get(id(q), [])) else 0)
+    r = [(score(q), q) for q in P if q is not p and q.get('id') and re.fullmatch(r'[A-Za-z0-9_-]+', str(q['id']))
+         and q.get('cat') == 'actualite']
+    r = [x for x in r if x[0] > 0]
+    r.sort(key=lambda x: (-x[0], x[1].get('date', '')), reverse=False)
+    r.sort(key=lambda x: x[1].get('date', ''), reverse=True)
+    r.sort(key=lambda x: -x[0])
+    return [q for _, q in r[:n]]
 
 
 def page(p, lang):
