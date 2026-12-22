@@ -129,8 +129,8 @@ button:hover{background:var(--ink);color:var(--bg)}
 #board{margin-bottom:34px}
 #board h2{font-size:clamp(30px,4vw,48px);margin-bottom:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
-.tiles a{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:#111114;color:#f3f1e8;border-radius:18px;padding:16px 18px;border:2px solid #111114;transition:transform .15s,box-shadow .15s}
-.tiles a:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red)}
+.tiles a,.tiles .nz{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:#111114;color:#f3f1e8;border-radius:18px;padding:16px 18px;border:2px solid #111114;transition:transform .15s,box-shadow .15s}
+.tiles .nz{opacity:.55;cursor:default}.tiles a:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red)}
 .tiles span{font-weight:800;font-size:15px}
 .tiles b{font-size:clamp(30px,3.4vw,40px);font-weight:900;font-variation-settings:'wdth' 70;color:var(--yel);line-height:1}
 .tiles small{font-size:13px;color:#b9b9c2}
@@ -307,7 +307,7 @@ function draw(){
  $('mf').hidden=true;
  const pg=v==='apropos'||v==='contact',pe=$('page');pe.hidden=!pg;if(pg){page(v);['board','list','more','back','tot'].forEach(i=>$(i).hidden=true);document.querySelector('.countries').hidden=true;document.querySelector('.tools').hidden=true;return}
  const cp=v==='compteurs';document.querySelector('.countries').hidden=cp;document.querySelector('.tools').hidden=cp;$('list').hidden=cp;if(cp)$('more').hidden=true;tb.hidden=true;if(v.startsWith('g-')){const c=v.slice(2),x=tot(c),cu=ccur(c);document.querySelector('.countries').hidden=true;tb.hidden=false;tb.innerHTML=`<b>${x.s?money(x.s,cu):'—'}</b><span>${esc(t().tot)}<br>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</span><small>${esc(t().wsd)}</small>`}
- const bd=$('board');bd.hidden=!cp||!P.length;if(!bd.hidden){const ks=[...new Set([...Object.keys(CUR),...P.filter(p=>(p.c||[])[0]==='monde'&&p.mp).map(p=>p.mp)])],T=ks.map(c=>{const x=tot(c),cu=ccur(c);return{c,x,cu,u:x.s*FX[cu],nm:CUR[c]?t().pays[c]:pname(c)}}).sort((a,b)=>b.u-a.u||a.nm.localeCompare(b.nm,lang));bd.innerHTML=`<h2>${esc(t().board)}</h2><div class="tiles">${T.map(({c,x,cu,nm})=>`<a href="#g-${c}"><span>${flag(CUR[c]?FL[c]:rfl(c))} ${esc(nm)}</span><b>${x.s?money(x.s,cu):'—'}</b><small>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</small></a>`).join('')}</div><p class="meth">${esc(t().tot)} · ${esc(t().meth)} ${esc(t().usdN)}</p>`}
+ const bd=$('board');bd.hidden=!cp||!P.length;if(!bd.hidden){const ks=[...new Set([...Object.keys(CUR),...P.filter(p=>(p.c||[])[0]==='monde'&&p.mp).map(p=>p.mp)])],T=ks.map(c=>{const x=tot(c),cu=ccur(c);return{c,x,cu,u:x.s*FX[cu],nm:CUR[c]?t().pays[c]:pname(c)}}).sort((a,b)=>b.u-a.u||a.nm.localeCompare(b.nm,lang));bd.innerHTML=`<h2>${esc(t().board)}</h2><div class="tiles">${T.map(({c,x,cu,nm})=>(x.s?`<a href="#g-${c}">`:`<div class="nz">`)+`<span>${flag(CUR[c]?FL[c]:rfl(c))} ${esc(nm)}</span><b>${x.s?money(x.s,cu):'—'}</b><small>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</small>`+(x.s?'</a>':'</div>')).join('')}</div><p class="meth">${esc(t().tot)} · ${esc(t().meth)} ${esc(t().usdN)}</p>`}
  $('count').textContent=r.length+' '+(r.length>1?t().many:t().one);
  $('list').innerHTML=r.length?r.slice(0,shown).map(p=>card(p,P.indexOf(p))).join(''):`<p class="empty">${ci>=0&&!$('q').value.trim()?t().soon:t().none}</p>`;
  $('more').hidden=r.length<=shown||v==='compteurs';
