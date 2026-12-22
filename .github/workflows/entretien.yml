@@ -1,0 +1,8 @@
+name: Entretien du site
+on:
+  workflow_dispatch:
+jobs:
+  entretien:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
