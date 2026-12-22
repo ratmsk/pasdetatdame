@@ -93,7 +93,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.feat{transform:none}}
 
 /* list */
-.countries{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:30px}
+.filt{display:flex;flex-direction:column;gap:18px;margin-bottom:30px}.filt>[hidden]{display:none}.countries{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #by{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
 #cn{display:flex;gap:8px;flex-wrap:wrap}#cn .cp{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:2px dashed var(--line)}#cn .cp a{font-size:14px;min-height:40px;padding:6px 12px}
 #cn .dd{position:relative}#cn .ddb{width:var(--ddw,auto);justify-content:flex-end!important;text-align:right}#cn .ddb{font:inherit;font-size:15px;font-weight:800;text-transform:none;letter-spacing:0;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}#cn .ddb[aria-expanded=true]{background:var(--ink);color:var(--bg)}#cn .ddl{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:var(--ddw,auto);min-width:max(100%,260px);max-height:340px;overflow-y:auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);scrollbar-width:thin;scrollbar-color:var(--yel) transparent}#cn .ddl::-webkit-scrollbar{width:8px}#cn .ddl::-webkit-scrollbar-thumb{background:var(--yel);border-radius:8px}#cn .ddl::-webkit-scrollbar-thumb:hover{background:var(--yel)}#cn .ddl a{display:flex;align-items:center;gap:8px;min-height:0;padding:8px 12px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:700;white-space:nowrap;transform:none}#cn .ddl a span{flex:1}#cn .ddl a small{background:var(--ink);color:var(--bg)}#cn .ddl a:hover,#cn .ddl a[aria-current=true]{background:var(--yel);color:#111}#cn .ddl a:hover small,#cn .ddl a[aria-current=true] small{background:#111;color:var(--yel)}@media(max-width:700px){#cn .dd,#cn .ddb{width:100%}}
@@ -201,15 +201,17 @@ addEventListener('DOMContentLoaded',function(){var d=document.createElement('div
 
 <main class="band"><div class="wrap">
 <section id="board" hidden></section>
+<div class="filt">
 <div class="countries"><span id="by"></span><div id="cn"></div></div>
+<div id="mf" hidden></div>
+<div id="thf" hidden></div>
+</div>
 <div class="tools">
 <h2 id="h"></h2>
 <label for="q" style="position:absolute;left:-9999px" data-t="search"></label>
 <input id="q" type="search">
 <p id="dd" hidden></p>
 <div id="tot" hidden></div>
-<div id="mf" hidden></div>
-<div id="thf" hidden></div>
 <div id="count"></div>
 </div>
 <a id="back" href="#" hidden></a>
@@ -324,8 +326,8 @@ function draw(){
  $('dd').hidden=v!=='decisions';$('dd').textContent=t().dd;
  const tb=$('tot');if(ci>=0){tb.hidden=false;if(CUR[v]){const x=tot(v);tb.innerHTML=`<b>${money(x.s,CUR[v])}</b><span>${esc(t().tot)}<br>${esc(t().totn.replace('{n}',x.n))}</span><small>${esc(t().meth)}</small>`}else tb.innerHTML=`<small>${esc(t().mondeNo)}</small>`}else tb.hidden=true;
  $('mf').hidden=true;
- const pg=v==='apropos'||v==='contact'||v==='methode',pe=$('page');pe.hidden=!pg;if(pg){page(v);['board','list','more','back','tot'].forEach(i=>$(i).hidden=true);document.querySelector('.countries').hidden=true;document.querySelector('.tools').hidden=true;return}
- const cp=v==='compteurs';document.querySelector('.countries').hidden=cp;document.querySelector('.tools').hidden=cp;$('list').hidden=cp;if(cp)$('more').hidden=true;tb.hidden=true;if(v.startsWith('g-')){const c=v.slice(2),x=tot(c),cu=ccur(c);document.querySelector('.countries').hidden=true;tb.hidden=false;tb.innerHTML=`<b>${x.s?money(x.s,cu):'—'}</b><span>${esc(t().tot)}<br>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</span><small>${esc(t().wsd)}</small>`}
+ const pg=v==='apropos'||v==='contact'||v==='methode',pe=$('page');pe.hidden=!pg;if(pg){page(v);['board','list','more','back','tot'].forEach(i=>$(i).hidden=true);document.querySelector('.filt').hidden=true;document.querySelector('.tools').hidden=true;return}
+ const cp=v==='compteurs';document.querySelector('.filt').hidden=cp;document.querySelector('.tools').hidden=cp;$('list').hidden=cp;if(cp)$('more').hidden=true;tb.hidden=true;if(v.startsWith('g-')){const c=v.slice(2),x=tot(c),cu=ccur(c);document.querySelector('.filt').hidden=true;tb.hidden=false;tb.innerHTML=`<b>${x.s?money(x.s,cu):'—'}</b><span>${esc(t().tot)}<br>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</span><small>${esc(t().wsd)}</small>`}
  const bd=$('board');bd.hidden=!cp||!P.length;if(!bd.hidden){const ks=[...new Set([...Object.keys(CUR),...P.filter(p=>(p.c||[])[0]==='monde'&&p.mp).map(p=>p.mp)])],T=ks.map(c=>{const x=tot(c),cu=ccur(c);return{c,x,cu,u:x.s*FX[cu],nm:CUR[c]?t().pays[c]:pname(c)}}).sort((a,b)=>b.u-a.u||a.nm.localeCompare(b.nm,lang));bd.innerHTML=`<h2>${esc(t().board)}</h2><div class="tiles">${T.map(({c,x,cu,nm})=>(x.s?`<a href="#g-${c}">`:`<div class="nz">`)+`<span>${flag(CUR[c]?FL[c]:rfl(c))} ${esc(nm)}</span><b>${x.s?money(x.s,cu):'—'}</b><small>${esc(x.n?t().totn.replace('{n}',x.n):t().nofig)}</small>`+(x.s?'</a>':'</div>')).join('')}</div><p class="meth">${esc(t().tot)} · ${esc(t().meth)} ${esc(t().usdN)} <a href="#methode">${esc(t().methMore)}</a></p>`+rank()}
  {const tf=$('thf'),r0=rows(true),cnt={};r0.forEach(p=>(p.th||[]).forEach(k=>cnt[k]=(cnt[k]||0)+1));const ks=TH.map(x=>x[0]).filter(k=>cnt[k]);tf.hidden=cp||v.startsWith('a-')||ks.length<2;if(!tf.hidden)tf.innerHTML=`<b>${esc(t().thL)}</b><button data-th="" aria-pressed="${!thm}">${esc(t().thAll)}<small>${r0.length}</small></button>`+ks.map(k=>`<button data-th="${k}" aria-pressed="${thm===k}">${esc(thn(k))}<small>${cnt[k]}</small></button>`).join('')}
  {const rl=$('rel');rl.hidden=true;if(v.startsWith('a-')&&r.length){const p0=r[0],c0=pc(p0),t0=p0.th||[];const sc=q=>(c0&&pc(q)===c0?2:0)+(t0.some(k=>(q.th||[]).includes(k))?1:0);const L=P.filter(q=>q!==p0&&q.cat==='actualite').map(q=>[sc(q),q]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||(a[1].date<b[1].date?1:-1)).slice(0,3).map(x=>x[1]);if(L.length){rl.hidden=false;rl.innerHTML=`<h3>${esc(t().relH)}</h3><div class="grid">${L.map(q=>card(q,P.indexOf(q))).join('')}</div>`}}}
