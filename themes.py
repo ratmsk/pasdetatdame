@@ -25,6 +25,8 @@ RX = [(k, re.compile('(?<![' + L + '])(?:' + '|'.join(tok(x) for x in p.split('|
 
 
 def themes(p):
+    if isinstance(p.get('thx'), list):  # thème fixé à la main (prioritaire sur le classement automatique)
+        return p['thx']
     t = ((p.get('text') or '') + '\n' + (p.get('en') or '')).lower()
     t = re.sub(r'https?://\S+', '', t)
     c = [(len(r.findall(t)), i, k) for i, (k, r) in enumerate(RX)]
