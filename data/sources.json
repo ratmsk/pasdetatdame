@@ -1,0 +1,170 @@
+{
+ "date": "2026-12-22",
+ "liens": 1422,
+ "ok": 1180,
+ "incertains": 221,
+ "remplaces": [
+  {
+   "url": "https://dailynews.gov.bw/news-detail/91294",
+   "archive": "https://web.archive.org/web/20260530071524/https://dailynews.gov.bw/news-detail/91294",
+   "articles": [
+    "x-af-040"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://fda.gov/media/176623/download",
+   "archive": "https://web.archive.org/web/20260808135635/https://www.fda.gov/media/176623/download",
+   "articles": [
+    "s-us-21"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://live.comune.venezia.it/sites/live.comune.venezia.it/files/articoli/allegati/CDA_report2025.pdf",
+   "archive": "https://web.archive.org/web/20250802151606/https://live.comune.venezia.it/sites/live.comune.venezia.it/files/articoli/allegati/CDA_report2025.pdf",
+   "articles": [
+    "s-it-33"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://newamerica.org/education-policy/edcentral/new-dc-regulations-bring-changes-child-care",
+   "archive": "https://web.archive.org/web/20251115211829/https://www.newamerica.org/education-policy/edcentral/new-dc-regulations-bring-changes-child-care/",
+   "articles": [
+    "x-us-30"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://wtop.com/world/2025/12/nepal-charges-55-people-and-a-chinese-company-with-alleged-inflation-of-airport-costs-by-74m",
+   "archive": "https://web.archive.org/web/20260123021237/https://wtop.com/world/2025/12/nepal-charges-55-people-and-a-chinese-company-with-alleged-inflation-of-airport-costs-by-74m/",
+   "articles": [
+    "x-as-048"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.1news.co.nz/2026/09/23/botched-biometric-project-costs-blown-out-to-507-million-mbie/",
+   "archive": "https://web.archive.org/web/20260924065411/https://www.1news.co.nz/2026/09/23/botched-biometric-project-costs-blown-out-to-507-million-mbie/",
+   "articles": [
+    "x-oc-007"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.1news.co.nz/2026/11/12/rnzs-unlawful-overdraft-was-signed-off-by-the-board/",
+   "archive": "https://web.archive.org/web/20261114103816/https://www.1news.co.nz/2026/11/12/rnzs-unlawful-overdraft-was-signed-off-by-the-board/",
+   "articles": [
+    "x-oc-003"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.banquedesterritoires.fr/certificats-deconomies-denergie-la-cour-des-comptes-plaide-pour-une-reforme-structurelle-dampleur",
+   "archive": "https://web.archive.org/web/20260516200542/https://www.banquedesterritoires.fr/certificats-deconomies-denergie-la-cour-des-comptes-plaide-pour-une-reforme-structurelle-dampleur",
+   "articles": [
+    "6b12171e714919c4a8573a05"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.banquedesterritoires.fr/suppression-des-vols-interieurs-de-courte-duree-le-decret-est-paru",
+   "archive": "https://web.archive.org/web/20261012001109/https://www.banquedesterritoires.fr/suppression-des-vols-interieurs-de-courte-duree-le-decret-est-paru",
+   "articles": [
+    "s-fr-32"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.belganewsagency.eu/brussels-european-parliament-set-for-455m-renovation",
+   "archive": "https://web.archive.org/web/20260611103057/https://www.belganewsagency.eu/brussels-european-parliament-set-for-455m-renovation",
+   "articles": [
+    "x-eu-08"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.janes.com/defence-news/questions-emerge-over-australias-hunter-class-frigate-programme/",
+   "archive": "https://web.archive.org/web/20230524001705/https://www.janes.com/defence-news/questions-emerge-over-australias-hunter-class-frigate-programme/",
+   "articles": [
+    "x-au-21"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.nippon.com/en/articles/-/56965",
+   "archive": "https://web.archive.org/web/20261107185012/https://www.nippon.com/en/articles/-/56965",
+   "articles": [
+    "x-as-007"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.pcwelt.de/news/Luca-App-Immer-mehr-Bundeslaender-steigen-aus-11172461.html",
+   "archive": "https://web.archive.org/web/20220517134448/https://www.pcwelt.de/news/Luca-App-Immer-mehr-Bundeslaender-steigen-aus-11172461.html",
+   "articles": [
+    "s-de-23"
+   ],
+   "statut": 404
+  }
+ ],
+ "morts_sans_archive": [
+  {
+   "url": "https://madridinforma.eldiario.es/?p=50127",
+   "articles": [
+    "s-es-07"
+   ],
+   "statut": 410
+  },
+  {
+   "url": "https://montrealgazette.com/news/local-news/caq-mnas-question-7-million-in-public-funds-for-exhibition-games-with-l-akings",
+   "articles": [
+    "x-na-080"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://osservatoriocpi.unicatt.it/content/dam/siti-web/ricerca/osservatorio_cpi/pubblicazioni/2026/ocpi-Multe",
+   "articles": [
+    "s-it-08"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.cippec.org/wp-content/uploads/2024/02/24.02.05-3.0-Redefinición-de-tarifas-y-subsidios-para-un-sector-energético-sostenible.pdf",
+   "articles": [
+    "x-ar-10"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.efv.admin.ch/dam/efv/fr/dokumente/finanzstatistik/sonderauswertungen/roh-steuerausschoepfung-25.pdf.download.pdf/Roh-Steuerausschoepfung-2025-f.pdf",
+   "articles": [
+    "6b074dc7209be591e2e1b186"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.news24.com/world/news/guatemala-cancels-order-for-russian-vaccines-20210728",
+   "articles": [
+    "x-na-092"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.taxpayer.com/media/Teddy_Waste_Awards-2025-Backgrounder.pdf",
+   "articles": [
+    "x-na-052"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www2.osa.ms.gov/news/?p=2355",
+   "articles": [
+    "x-us-22"
+   ],
+   "statut": "dns"
+  }
+ ]
+}
