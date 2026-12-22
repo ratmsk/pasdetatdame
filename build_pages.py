@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Génère une petite page de partage par article (a/<id>.html en français,
-en/a/<id>.html en anglais), avec son propre aperçu (titre, résumé, image).
-La page renvoie aussitôt le visiteur vers l'article sur le site.
+"""Génère une page par article (a/<id>.html en français, en/a/<id>.html en anglais) :
+article complet lisible par les moteurs de recherche, avec son propre aperçu de partage
+(titre, résumé, image), plus sitemap.xml et robots.txt.
 À relancer après chaque modification de posts.json : python3 build_pages.py"""
 import json, os, re, html, shutil
 
@@ -43,52 +43,195 @@ def cut(s, n):
     return s.rstrip(' ,;:.') + '…'
 
 
-def page(p, lang):
+MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+PAYS = {'fr': {'suisse':'Suisse','france':'France','allemagne':'Allemagne','angleterre':'Royaume-Uni','italie':'Italie','espagne':'Espagne','portugal':'Portugal','belgique':'Belgique','canada':'Canada','usa':'États-Unis','argentine':'Argentine','australie':'Australie','russie':'Russie','monde':'Monde'},
+        'en': {'suisse':'Switzerland','france':'France','allemagne':'Germany','angleterre':'United Kingdom','italie':'Italy','espagne':'Spain','portugal':'Portugal','belgique':'Belgium','canada':'Canada','usa':'United States','argentine':'Argentina','australie':'Australia','russie':'Russia','monde':'World'}}
+CAT = {'fr': {'actualite':'Actualité','chiffres':'Chiffres','idees':'Pédagogie','quiz':'Quiz'},
+       'en': {'actualite':'News','chiffres':'Figures','idees':'Explainers','quiz':'Quiz'}}
+TXT = {'fr': dict(home='Accueil', all='Voir tous les articles', on='Voir cet article sur le site', other='English version',
+                  related='À lire aussi', answer='Voir la réponse', src='Source', tag='Vous payez, ils gaspillent. Vous votez, ils dérapent.'),
+       'en': dict(home='Home', all='See all posts', on='See this post on the site', other='Version française',
+                  related='Also worth reading', answer='Show the answer', src='Source', tag='You pay, they waste. You vote, they go off the rails.')}
+E_ = lambda s: html.escape(s or '', quote=True)
+
+
+def fdate(d, lang):
+    y, m, j = int(d[:4]), int(d[5:7]), int(d[8:10])
+    return f"{j} {MOIS[m-1]} {y}" if lang == 'fr' else f"{j} {MONTHS[m-1]} {y}"
+
+
+def ptext(p, lang):
     text = p.get('text') if lang == 'fr' else (p.get(lang) or p.get('text'))
     if text and text.startswith('📊'):
         text = (p.get('fl') or FL.get((p.get('c') or [''])[0]) or '🌍') + text[1:]
     if p.get('cat') == 'quiz' and text:
         text = re.sub(r'(?im)^\s*(Répondez en commentaire|Answer in the comments)[^\n]*$', '', text)
         text = re.sub(r'(?im)^\s*#QuizLibre\s*$', '', text)
+    return text or ''
+
+
+def link(s):
+    out, last = [], 0
+    for m in URL_RE.finditer(s):
+        u = m.group(0).rstrip('.,);')
+        out.append(E_(s[last:m.start()]))
+        out.append(f'<a href="{E_(u)}" rel="nofollow noopener" target="_blank">{E_(u)}</a>')
+        last = m.start() + len(u)
+    out.append(E_(s[last:]))
+    return ''.join(out)
+
+
+def body_html(text):
+    lines = [l.strip() for l in text.split('\n')]
+    blocks, cur = [], []
+    for l in lines:
+        if not l:
+            if cur: blocks.append(cur); cur = []
+        else:
+            cur.append(l)
+    if cur: blocks.append(cur)
+    if not blocks:
+        return ''
+    first = blocks[0][0]
+    m = re.match(r'^(.{30,110}?)\s?:\s(.{60,})$', first)
+    lead = (m.group(2)[:1].upper() + m.group(2)[1:]) if m else None
+    blocks[0] = ([lead] if lead else []) + blocks[0][1:]
+    h = []
+    for b in blocks:
+        if not b: continue
+        if SRC_RE.match(b[0]):
+            h.append('<p class="src">' + '<br>'.join(link(x) for x in b) + '</p>')
+        else:
+            h.append('<p>' + '<br>'.join(link(x) for x in b) + '</p>')
+    return '\n'.join(h)
+
+
+def country(p):
+    c = (p.get('c') or [''])[0]
+    return c
+
+
+def related(p, lang, n=5):
+    c, mp = country(p), p.get('mp')
+    if not c and not mp:
+        return []
+    r = [q for q in P if q is not p and q.get('id') and re.fullmatch(r'[A-Za-z0-9_-]+', str(q['id']))
+         and q.get('cat') == 'actualite' and ((mp and q.get('mp') == mp) or (not mp and country(q) == c))]
+    return r[:n]
+
+
+def page(p, lang):
+    text = ptext(p, lang)
     title, desc = parts(text)
     if p.get('cat') == 'quiz':
-        desc = ''  # ne rien dévoiler, la question est dans le titre
+        desc = ''
+    h1 = re.sub(r'\s+', ' ', title).strip()
     title = cut(title, 110)
-    desc = cut(desc, 220) or ("Vous payez, ils gaspillent. Vous votez, ils dérapent." if lang == 'fr'
-                              else "You pay, they waste. You vote, they go off the rails.")
+    desc = cut(desc, 220) or TXT[lang]['tag']
     img = p.get('img') or DEF_IMG
     if not (img.startswith('https://images.unsplash.com/') or img.startswith('https://upload.wikimedia.org/')
             or img.startswith(SITE)):
         img = DEF_IMG
-    pre = '' if lang == 'fr' else '/en'
-    url = f"{SITE}{pre}/a/{p['id']}.html"
-    target = f"/?lang={lang}#a-{p['id']}"
-    e = lambda s: html.escape(s, quote=True)
+    pid = p['id']
+    url_fr, url_en = f"{SITE}/a/{pid}.html", f"{SITE}/en/a/{pid}.html"
+    url = url_fr if lang == 'fr' else url_en
+    other = url_en if lang == 'fr' else url_fr
+    home = f"/?lang={lang}"
+    target = f"/?lang={lang}#a-{pid}"
+    T = TXT[lang]
     locale = 'fr_FR' if lang == 'fr' else 'en_GB'
-    more = 'Lire l’article' if lang == 'fr' else 'Read the post'
+    c = country(p)
+    where = PAYS[lang].get(c, '') if c and c != 'monde' else ''
+    meta = ' · '.join(x for x in [CAT[lang].get(p.get('cat'), ''), where, fdate(p['date'], lang)] if x)
+    ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": title[:110], "description": desc,
+          "image": [img], "datePublished": p['date'], "dateModified": p['date'], "inLanguage": lang,
+          "mainEntityOfPage": url, "url": url,
+          "author": {"@type": "Organization", "name": NAME, "url": SITE + '/'},
+          "publisher": {"@type": "Organization", "name": NAME, "logo": {"@type": "ImageObject", "url": SITE + '/og.png'}}}
+    quiz = ''
+    if p.get('cat') == 'quiz':
+        ans = p.get('answer') if lang == 'fr' else (p.get('aen') or p.get('answer'))
+        if ans:
+            quiz = f'<details><summary>{E_(T["answer"])}</summary>{body_html(ans)}</details>'
+    rel = related(p, lang)
+    pre = '' if lang == 'fr' else '/en'
+    rel_html = ''
+    if rel:
+        items = ''.join(f'<li><a href="{pre}/a/{q["id"]}.html">{E_(cut(parts(ptext(q, lang))[0], 110))}</a></li>' for q in rel)
+        rel_html = f'<h2>{E_(T["related"])}</h2><ul>{items}</ul>'
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)} | {e(NAME)}</title>
-<meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{e(url)}">
+<title>{E_(title)} | {E_(NAME)}</title>
+<meta name="description" content="{E_(desc)}">
+<link rel="canonical" href="{E_(url)}">
+<link rel="alternate" hreflang="fr" href="{E_(url_fr)}">
+<link rel="alternate" hreflang="en" href="{E_(url_en)}">
+<link rel="alternate" hreflang="x-default" href="{E_(url_fr)}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="{e(NAME)}">
+<meta property="og:site_name" content="{E_(NAME)}">
 <meta property="og:locale" content="{locale}">
-<meta property="og:url" content="{e(url)}">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{e(img)}">
+<meta property="og:url" content="{E_(url)}">
+<meta property="og:title" content="{E_(title)}">
+<meta property="og:description" content="{E_(desc)}">
+<meta property="og:image" content="{E_(img)}">
+<meta property="article:published_time" content="{E_(p['date'])}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(title)}">
-<meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{e(img)}">
-<script>location.replace({json.dumps(target)})</script>
-</head><body style="font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px">
-<h1 style="font-size:1.3em">{e(title)}</h1><p>{e(desc)}</p>
-<p><a href="{e(target)}">{more} →</a></p>
+<meta name="twitter:title" content="{E_(title)}">
+<meta name="twitter:description" content="{E_(desc)}">
+<meta name="twitter:image" content="{E_(img)}">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script>
+<style>
+:root{{color-scheme:light dark;--bg:light-dark(#f4f2ea,#0c0c0e);--ink:light-dark(#111114,#f3f1e8);--mut:light-dark(#55555e,#b9b9c2);--yel:#ffd400;--red:#ff3b2f}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}}
+header{{background:#111114;color:#f3f1e8;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}}
+header a{{color:#f3f1e8;text-decoration:none;font-weight:900;letter-spacing:.02em}}header a b{{color:var(--yel)}}header nav a{{font-weight:700;font-size:14px;margin-left:14px}}
+main{{max-width:720px;margin:0 auto;padding:28px 20px 60px}}
+.meta{{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}}
+h1{{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:.3em 0 .6em}}
+img.hero{{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:12px}}
+p.src{{font-size:14px;color:var(--mut);word-break:break-word}}a{{color:inherit}}
+.cta{{display:inline-block;margin:18px 0;background:var(--yel);color:#111114;font-weight:800;padding:10px 18px;border-radius:999px;text-decoration:none}}
+h2{{font-size:20px;margin-top:36px}}ul{{padding-left:20px}}li{{margin:.4em 0}}
+details{{margin:16px 0;padding:12px 16px;border:2px solid var(--ink);border-radius:12px}}summary{{font-weight:800;cursor:pointer}}
+footer{{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--mut)}}
+</style>
+</head><body>
+<header><a href="{home}">{E_("Pas d'état ")}<b>{E_("d'âme")}</b></a><nav><a href="{home}">{E_(T['home'])}</a><a href="{E_(other)}" hreflang="{'en' if lang == 'fr' else 'fr'}">{E_(T['other'])}</a></nav></header>
+<main><article>
+<div class="meta">{E_(meta)}</div>
+<h1>{E_(h1)}</h1>
+<img class="hero" src="{E_(img)}" alt="{E_(title)}" width="1200" height="675">
+{body_html(text)}
+{quiz}
+</article>
+<a class="cta" href="{E_(target)}">{E_(T['on'])} →</a>
+{rel_html}
+<p><a href="{home}">{E_(T['all'])} →</a></p>
+</main>
+<footer>{E_(NAME)} · {E_(T['tag'])}</footer>
 </body></html>
 """
+
+
+def sitemap(ids):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    last = max((p['date'][:10] for p in P), default='')
+    out.append(f'<url><loc>{SITE}/</loc><lastmod>{last}</lastmod><changefreq>daily</changefreq></url>')
+    for pid, d in ids:
+        fr, en = f"{SITE}/a/{pid}.html", f"{SITE}/en/a/{pid}.html"
+        alt = (f'<xhtml:link rel="alternate" hreflang="fr" href="{fr}"/>'
+               f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
+               f'<xhtml:link rel="alternate" hreflang="x-default" href="{fr}"/>')
+        for u in (fr, en):
+            out.append(f'<url><loc>{u}</loc><lastmod>{d}</lastmod>{alt}</url>')
+    out.append('</urlset>')
+    with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(out) + '\n')
+    with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
 
 def main():
@@ -98,6 +241,7 @@ def main():
             shutil.rmtree(full)
         os.makedirs(full)
     n = 0
+    ids = []
     for p in P:
         pid = str(p.get('id', ''))
         if not re.fullmatch(r'[A-Za-z0-9_-]+', pid):
@@ -105,7 +249,9 @@ def main():
         for lang, d in (('fr', 'a'), ('en', os.path.join('en', 'a'))):
             with open(os.path.join(ROOT, d, pid + '.html'), 'w', encoding='utf-8') as f:
                 f.write(page(p, lang))
+        ids.append((pid, p['date'][:10]))
         n += 1
+    sitemap(ids)
     print('pages', n)
 
 
