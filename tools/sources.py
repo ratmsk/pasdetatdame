@@ -32,6 +32,14 @@ for p in P:
 
 
 def status(u):
+    try:
+        return _status(u)
+    except Exception:
+        return 'err'
+
+
+def _status(u):
+    u = urllib.parse.quote(u, safe=":/?&=%#+,;@!$'()*~[]")  # adresses avec accents ou symboles
     for meth in ('HEAD', 'GET'):
         try:
             req = urllib.request.Request(u, method=meth, headers={'User-Agent': UA, 'Accept': '*/*', 'Accept-Language': 'fr,en;q=0.8'})
