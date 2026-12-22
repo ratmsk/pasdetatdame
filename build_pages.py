@@ -10,10 +10,89 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(ROOT, 'posts.json'), encoding='utf-8'))
 import sys
 sys.path.insert(0, ROOT)
+try:
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import og as OG  # images de partage (nécessite Pillow ; sinon on garde la photo)
+except Exception as e:
+    OG = None
 from themes import themes as _themes  # mêmes thèmes que le filtre du site (index.html)
 TH_OF = {id(p): _themes(p) for p in P}
 
 NAME = "Pas d'état d'âme"
+
+# --- Montants, population, continents (mêmes règles que index.html) ---
+FX = {'CHF': 1.1594, 'EUR': 1.0822, 'GBP': 1.2924, 'CAD': 0.6939, 'AUD': 0.645, 'RUB': 0.01211, 'USD': 1}
+CUR = {'suisse': 'CHF', 'france': 'EUR', 'allemagne': 'EUR', 'angleterre': 'GBP', 'italie': 'EUR', 'espagne': 'EUR', 'portugal': 'EUR',
+       'belgique': 'EUR', 'canada': 'CAD', 'usa': 'USD', 'argentine': 'USD', 'australie': 'AUD', 'russie': 'RUB'}
+SYM = {'CHF': 'CHF', 'EUR': '€', 'GBP': '£', 'CAD': 'CA$', 'AUD': 'A$', 'RUB': '₽', 'USD': '$'}
+ISO = {'suisse': 'ch', 'france': 'fr', 'allemagne': 'de', 'angleterre': 'gb', 'italie': 'it', 'espagne': 'es', 'portugal': 'pt',
+       'belgique': 'be', 'canada': 'ca', 'usa': 'us', 'argentine': 'ar', 'australie': 'au', 'russie': 'ru'}
+try:
+    POP = {k: v for k, v in json.load(open(os.path.join(ROOT, 'data', 'pop.json'))).items() if not k.startswith('_')}
+except Exception:
+    POP = {}
+try:
+    CT = json.loads(re.search(r'const CT=(\{.*?\});', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()).group(1))
+except Exception:
+    CT = {}
+
+
+def pcur(p):
+    c0 = (p.get('c') or [''])[0]
+    return CUR.get(c0) or ('USD' if c0 == 'monde' else None)
+
+
+def pcode(p):
+    return p.get('mp') or ISO.get((p.get('c') or [''])[0])
+
+
+def usd(p):
+    return p['w'] * FX[pcur(p)] if p.get('w') and pcur(p) else 0
+
+
+def nfmt(v, dec, lang):
+    s = f"{v:,.{dec}f}"
+    if lang == 'fr':
+        s = s.replace(',', '\u202f').replace('.', ',')
+    if dec:  # comme Intl.NumberFormat : pas de zéros inutiles (12,50 → 12,5 ; 12,0 → 12)
+        s = re.sub(r'([.,]\d*?)0+$', r'\1', s).rstrip('.,')
+    return s
+
+
+def money(m, c, lang):
+    big = m >= 1000
+    v = m / 1000 if big else m
+    n = nfmt(v, 0 if v >= 100 else 1, lang)
+    u = {'fr': 'Md' if big else 'M', 'en': 'bn' if big else 'm'}[lang]
+    y = SYM[c]
+    if lang == 'en':
+        return f"CHF {n}{u}" if c == 'CHF' else f"{y}{n}{u}"
+    return f"{n} {u} CHF" if c == 'CHF' else f"{n} {u} {y}"
+
+
+def per_head(p):
+    """Montant de l'article rapporté à la population du pays, dans la monnaie de l'article (None si impossible)."""
+    c, cu = pcode(p), pcur(p)
+    if not p.get('w') or not cu or not c or not POP.get(c):
+        return None
+    return p['w'] * 1e6 / POP[c], cu
+
+
+def head_txt(p, lang):
+    r = per_head(p)
+    if not r:
+        return ''
+    v, cu = r
+    if v < 0.01:
+        return ''
+    n = nfmt(v, 0 if v >= 100 else (1 if v >= 10 else 2), lang)
+    y = SYM[cu]
+    if lang == 'en':
+        a = f"CHF {n}" if cu == 'CHF' else f"{y}{n}"
+        return f"≈ {a} per person nationwide"
+    a = f"{n} CHF" if cu == 'CHF' else f"{n} {y}"
+    return f"≈ {a} par habitant du pays"
+
 DEF_IMG = SITE + '/og-2026.jpg'
 FL = {'suisse':'🇨🇭','france':'🇫🇷','allemagne':'🇩🇪','angleterre':'🇬🇧','italie':'🇮🇹','espagne':'🇪🇸','portugal':'🇵🇹','belgique':'🇧🇪','canada':'🇨🇦','usa':'🇺🇸','argentine':'🇦🇷','australie':'🇦🇺','russie':'🇷🇺'}
 URL_RE = re.compile(r'https?://\S+')
@@ -145,6 +224,8 @@ def page(p, lang):
             or img.startswith(SITE)):
         img = DEF_IMG
     pid = p['id']
+    ogp = os.path.join(ROOT, 'og', lang, pid + '.png')
+    share = f"{SITE}/og/{lang}/{pid}.png" if os.path.exists(ogp) else img
     url_fr, url_en = f"{SITE}/a/{pid}.html", f"{SITE}/en/a/{pid}.html"
     url = url_fr if lang == 'fr' else url_en
     other = url_en if lang == 'fr' else url_fr
@@ -160,6 +241,10 @@ def page(p, lang):
           "mainEntityOfPage": url, "url": url,
           "author": {"@type": "Organization", "name": NAME, "url": SITE + '/'},
           "publisher": {"@type": "Organization", "name": NAME, "logo": {"@type": "ImageObject", "url": SITE + '/og.png'}}}
+    money_html = ''
+    if p.get('w') and pcur(p):
+        hd = head_txt(p, lang)
+        money_html = f'<p class="cash"><b>{E_(money(p["w"], pcur(p), lang))}</b>' + (f' <span>{E_(hd)}</span>' if hd else '') + '</p>'
     quiz = ''
     if p.get('cat') == 'quiz':
         ans = p.get('answer') if lang == 'fr' else (p.get('aen') or p.get('answer'))
@@ -187,12 +272,14 @@ def page(p, lang):
 <meta property="og:url" content="{E_(url)}">
 <meta property="og:title" content="{E_(title)}">
 <meta property="og:description" content="{E_(desc)}">
-<meta property="og:image" content="{E_(img)}">
+<meta property="og:image" content="{E_(share)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="article:published_time" content="{E_(p['date'])}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{E_(title)}">
 <meta name="twitter:description" content="{E_(desc)}">
-<meta name="twitter:image" content="{E_(img)}">
+<meta name="twitter:image" content="{E_(share)}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script>
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#f4f2ea,#0c0c0e);--ink:light-dark(#111114,#f3f1e8);--mut:light-dark(#55555e,#b9b9c2);--yel:#ffd400;--red:#ff3b2f}}
@@ -203,6 +290,7 @@ main{{max-width:720px;margin:0 auto;padding:28px 20px 60px}}
 .meta{{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}}
 h1{{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:.3em 0 .6em}}
 img.hero{{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:12px}}
+.cash{{margin:10px 0 0}}.cash b{{background:var(--yel);color:#111114;padding:2px 10px;border-radius:8px;font-weight:900}}.cash span{{font-size:14px;font-weight:700;color:var(--mut);margin-left:6px}}
 p.src{{font-size:14px;color:var(--mut);word-break:break-word}}a{{color:inherit}}
 .cta{{display:inline-block;margin:18px 0;background:var(--yel);color:#111114;font-weight:800;padding:10px 18px;border-radius:999px;text-decoration:none}}
 h2{{font-size:20px;margin-top:36px}}ul{{padding-left:20px}}li{{margin:.4em 0}}
@@ -212,7 +300,7 @@ footer{{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:v
 </head><body>
 <header><a href="{home}">{E_("Pas d'état ")}<b>{E_("d'âme")}</b></a><nav><a href="{home}">{E_(T['home'])}</a><a href="{E_(other)}" hreflang="{'en' if lang == 'fr' else 'fr'}">{E_(T['other'])}</a></nav></header>
 <main><article>
-<div class="meta">{E_(meta)}</div>
+<div class="meta">{E_(meta)}</div>{money_html}
 <h1>{E_(h1)}</h1>
 <img class="hero" src="{E_(img)}" alt="{E_(title)}" width="1200" height="675">
 {body_html(text)}
@@ -292,12 +380,58 @@ def feeds(n=50):
             f.write(out)
 
 
+def share_images():
+    if OG is None:
+        print('images de partage : Pillow absent, ignoré')
+        return
+    n = 0
+    for p in P:
+        pid = str(p.get('id', ''))
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', pid):
+            continue
+        for lang in ('fr', 'en'):
+            title, desc = parts(ptext(p, lang))
+            first = next((l.strip() for l in ptext(p, lang).split('\n') if l.strip()), '')
+            m = re.match(r'^(.{3,70}?)\s?:\s(.{20,})$', first)
+            if m:  # « Qualificatif : le fait » → qualificatif en grand, le fait en dessous
+                title, desc = m.group(1), m.group(2)[:1].upper() + m.group(2)[1:]
+            c = country(p)
+            where = PAYS[lang].get(c, '') if c and c != 'monde' else ''
+            meta = ' · '.join(x for x in [CAT[lang].get(p.get('cat'), ''), where, fdate(p['date'], lang)] if x)
+            amount = money(p['w'], pcur(p), lang) if p.get('w') and pcur(p) else ''
+            n += OG.render(os.path.join(ROOT, 'og', lang, pid + '.png'), lang, title, desc, meta,
+                           amount, head_txt(p, lang) if amount else '')
+    OG.save()
+    print('images de partage :', n, 'nouvelles ou modifiées')
+
+
+def home_json(n=30):
+    """Petit fichier chargé en premier par la page d'accueil : 30 derniers articles + chiffres globaux.
+    Le fichier complet (posts.json) n'est chargé que si le visiteur filtre, cherche ou va plus loin."""
+    first = P[:n]
+    f = next((p for p in P if p.get('dec')), None)
+    if f and f not in first:
+        first = first + [f]
+    cont, th = {}, {}
+    for p in P:
+        c = pcode(p)
+        if c:
+            k = CT.get(c, 'as')
+            cont[k] = cont.get(k, 0) + 1
+        for t in TH_OF.get(id(p), []):
+            th[t] = th.get(t, 0) + 1
+    out = {'n': len(P), 'usd': round(sum(usd(p) for p in P), 3), 'cont': cont, 'th': th, 'pop': POP, 'posts': first}
+    with open(os.path.join(ROOT, 'a', 'home.json'), 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+
+
 def main():
     for d in ('a', os.path.join('en', 'a')):
         full = os.path.join(ROOT, d)
         if os.path.isdir(full):
             shutil.rmtree(full)
         os.makedirs(full)
+    share_images()
     n = 0
     ids = []
     for p in P:
@@ -311,6 +445,7 @@ def main():
         n += 1
     sitemap(ids)
     feeds()
+    home_json()
     print('pages', n)
 
 

@@ -1,8 +1,32 @@
 name: Entretien du site
+# Après chaque mise à jour de posts.json : photos copiées sur le site, pages et images de partage régénérées.
+# Chaque lundi en plus : vérification des liens vers les sources (rapport dans data/sources.json).
 on:
+  push:
+    branches: [main]
+    paths: ['posts.json', 'build_pages.py', 'tools/**', '.github/workflows/entretien.yml']
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
+    inputs:
+      liens:
+        description: 'Vérifier aussi les liens des sources'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: entretien
+  cancel-in-progress: false
 jobs:
   entretien:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - name: Photos, liens, pages et images de partage
+        run: bash tools/entretien.sh "${{ (github.event_name == 'schedule' || inputs.liens) && 'oui' || 'non' }}"
