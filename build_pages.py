@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Génère une page par article (a/<id>.html en français, en/a/<id>.html en anglais) :
 article complet lisible par les moteurs de recherche, avec son propre aperçu de partage
-(titre, résumé, image), plus sitemap.xml, robots.txt et les flux RSS (feed.xml, en/feed.xml).
+(titre, résumé, image), plus sitemap.xml, robots.txt et les flux RSS (a/feed.xml, en/feed.xml).
 À relancer après chaque modification de posts.json : python3 build_pages.py"""
 import json, os, re, html, shutil
 
@@ -169,7 +169,7 @@ def page(p, lang):
 <link rel="alternate" hreflang="fr" href="{E_(url_fr)}">
 <link rel="alternate" hreflang="en" href="{E_(url_en)}">
 <link rel="alternate" hreflang="x-default" href="{E_(url_fr)}">
-<link rel="alternate" type="application/rss+xml" title="{E_(NAME)}" href="{pre}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{E_(NAME)}" href="{pre or '/a'}/feed.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{E_(NAME)}">
 <meta property="og:locale" content="{locale}">
@@ -245,9 +245,9 @@ def rss_date(d):
 
 def feeds(n=50):
     import xml.sax.saxutils as X
-    for lang, path in (('fr', 'feed.xml'), ('en', os.path.join('en', 'feed.xml'))):
+    for lang, path in (('fr', os.path.join('a', 'feed.xml')), ('en', os.path.join('en', 'feed.xml'))):
         pre = '' if lang == 'fr' else '/en'
-        self_url = f"{SITE}{pre}/feed.xml"
+        self_url = f"{SITE}{pre or '/a'}/feed.xml"
         items = []
         for p in sorted(P, key=lambda q: q.get('date', ''), reverse=True):
             pid = str(p.get('id', ''))
