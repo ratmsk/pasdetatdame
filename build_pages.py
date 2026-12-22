@@ -272,7 +272,7 @@ def feeds(n=50):
         T = TXT[lang]
         ch_title = NAME if lang == 'fr' else 'No State of Mind'
         out = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
-               f"<title>{X.escape(ch_title)}</title><link>{SITE}/?lang={lang}</link>"
+               f"<title>{X.escape(ch_title)}</title><link>{SITE + '/?lang=fr' if lang == 'fr' else 'https://nostateofmind.org/'}</link>"
                f"<description>{X.escape(T['tag'])}</description><language>{'fr' if lang == 'fr' else 'en-gb'}</language>"
                f'<atom:link href="{self_url}" rel="self" type="application/rss+xml"/>'
                f"<image><url>{SITE}/og.png</url><title>{X.escape(ch_title)}</title><link>{SITE}/?lang={lang}</link></image>"
