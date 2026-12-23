@@ -126,6 +126,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .post button{margin:12px 20px 0}
 button{font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.04em;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:hover{background:var(--ink);color:var(--bg)}
+.qsoon{margin:12px 20px 0;font-weight:700;opacity:.75}
 .ans{margin:12px 20px 0;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--violet) 16%,var(--card));white-space:pre-wrap;overflow-wrap:anywhere}
 #more{display:block;margin:34px auto 0;background:var(--yel);color:#111;border-color:#111;font-size:16px;padding:12px 28px}
 .empty{color:var(--soft)}
@@ -273,6 +274,7 @@ function localStorage_ok(){try{return !!localStorage.getItem('lang')}catch(e){re
 const t=()=>T[lang];
 const tx=p=>{const x=lang==='fr'?p.text:(p[lang]||p.text);const y=x&&x.startsWith('📊')?(p.fl||FL[(p.c||[])[0]]||'🌍')+x.slice(2):x;return p.cat==='quiz'?qclean(y):y};
 const qclean=x=>x&&x.replace(/^\s*(Répondez en commentaire|Answer in the comments)[^\n]*$/gim,'').replace(/^\s*#QuizLibre\s*$/gim,'').replace(/Réponse au quiz d'hier\s*:/g,'Réponse :').replace(/Answer to yesterday's quiz\s*:/g,'Answer:').replace(/\n{3,}/g,'\n\n').trim();
+const qsoon=p=>{const d=new Date(p.date);d.setDate(d.getDate()+1);d.setHours(10,0,0,0);if(Date.now()<d.getTime()){const j=d.toLocaleDateString(lang==='en'?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long'});return lang==='en'?`🕙 Answer on ${j} at 10am`:`🕙 Réponse le ${j} à 10h`}return lang==='en'?'🕙 Answer coming soon':'🕙 Réponse publiée très bientôt'};
 const an=p=>qclean(lang==='fr'?p.answer:(p['a'+lang]||p.answer));
 const fmt=d=>new Date(d).toLocaleDateString(t().loc,{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Zurich'});
 let P=[],shown=30,thm='',rk='all',FULL=false,LOAD=null,AGG=null;
@@ -304,7 +306,7 @@ ${p.dec?`<span class="stamp" aria-hidden="true">${t().stamp}</span>`:''}
 <p class="txt"><strong class="lead">${link(hd)}</strong>${link(bd)}</p>
 ${long?`<button data-a="open">${t().read}</button>`:''}
 <div class="shr"><button data-a="share" aria-expanded="false">↗ ${t().share}</button><div class="sh" hidden>${shareLinks(p)}</div></div>
-${a?`<button data-a="ans">${t().ans}</button><div class="ans" hidden>${link(a)}</div>`:''}
+${a?`<button data-a="ans">${t().ans}</button><div class="ans" hidden>${link(a)}</div>`:(p.cat==='quiz'?`<p class="qsoon">${esc(qsoon(p))}</p>`:'')}
 </article>`};
 const FORM='mwlbrlgp';
 let pv='';
