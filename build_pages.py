@@ -408,10 +408,13 @@ def share_images():
 def home_json(n=30):
     """Petit fichier chargé en premier par la page d'accueil : 30 derniers articles + chiffres globaux.
     Le fichier complet (posts.json) n'est chargé que si le visiteur filtre, cherche ou va plus loin."""
+    import random, datetime
     first = P[:n]
-    f = next((p for p in P if p.get('dec')), None)
-    if f and f not in first:
-        first = first + [f]
+    seen = {p['id'] for p in first}
+    pool = [p for p in P if p.get('dec') and p['id'] not in seen]
+    # « Absurdité au hasard » : une vingtaine de décisions absurdes tirées au sort, sélection renouvelée chaque jour
+    decs = random.Random(datetime.date.today().isoformat()).sample(pool, min(24, len(pool)))
+    decs = [{k: p[k] for k in ('id', 'date', 'text', 'en', 'cat', 'c', 'mp', 'fl', 'dec') if k in p} for p in decs]
     cont, th = {}, {}
     for p in P:
         c = pcode(p)
@@ -420,7 +423,7 @@ def home_json(n=30):
             cont[k] = cont.get(k, 0) + 1
         for t in TH_OF.get(id(p), []):
             th[t] = th.get(t, 0) + 1
-    out = {'n': len(P), 'usd': round(sum(usd(p) for p in P), 3), 'cont': cont, 'th': th, 'pop': POP, 'posts': first}
+    out = {'n': len(P), 'usd': round(sum(usd(p) for p in P), 3), 'cont': cont, 'th': th, 'pop': POP, 'posts': first, 'decs': decs}
     with open(os.path.join(ROOT, 'a', 'home.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
 
