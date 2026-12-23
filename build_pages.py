@@ -405,6 +405,20 @@ def share_images():
     print('images de partage :', n, 'nouvelles ou modifiées')
 
 
+def game_json():
+    """Données du jeu « Devinez le gaspillage » (a/jeu.json) : articles chiffrés, montants masqués."""
+    try:
+        import jeu
+    except Exception:
+        return
+    items = [it for it in (jeu.item(p, pcur(p)) for p in P if p.get('w') and pcur(p)) if it]
+    for it in items:
+        it['k'] = CT.get(pcode(it), 'as') if pcode(it) else ''
+    with open(os.path.join(ROOT, 'a', 'jeu.json'), 'w', encoding='utf-8') as fh:
+        json.dump(items, fh, ensure_ascii=False, separators=(',', ':'))
+    print('jeu :', len(items), 'affaires')
+
+
 def home_json(n=30):
     """Petit fichier chargé en premier par la page d'accueil : 30 derniers articles + chiffres globaux.
     Le fichier complet (posts.json) n'est chargé que si le visiteur filtre, cherche ou va plus loin."""
@@ -449,6 +463,7 @@ def main():
     sitemap(ids)
     feeds()
     home_json()
+    game_json()
     print('pages', n)
 
 
