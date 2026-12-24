@@ -71,7 +71,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .hero .h1b{font-weight:900;font-stretch:75%;text-transform:uppercase;font-size:clamp(24px,3.2vw,40px);line-height:1;color:#f3f1e8;margin:16px 0 0;max-width:none}
 .hero .h1b mark{background:var(--red);color:#fff;padding:0 .12em}
 .hero p{font-size:19px;max-width:44ch;margin:18px 0 0;color:#c9c9d0}
-.stats{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr) minmax(0,.85fr);gap:12px;margin-top:28px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.6fr);gap:12px;margin-top:28px}
 .stats div{border-top:4px solid var(--yel);padding-top:10px}
 .stats b small{font-size:.5em}
 .stats .cash{position:relative;border-top:4px solid var(--yel);min-height:120px;overflow:hidden}
@@ -80,7 +80,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .cash .bill{position:absolute;left:24px;top:44px;width:34px;height:17px;border-radius:2px;background:#5bbf6a;border:2px solid #2f7d3c;opacity:0;animation:fly 3.15s var(--d) linear infinite}
 .cash .bill::after{content:'$';position:absolute;inset:0;display:grid;place-items:center;font:900 11px/1 Archivo,sans-serif;color:#1d5a28}
 @keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}30%{transform:translate(calc(var(--x)*.45),calc(var(--y)*-.35)) rotate(calc(var(--r)*.35))}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-.stats b{display:block;white-space:nowrap;font-size:clamp(34px,5.4vw,68px);line-height:.9;font-weight:900;font-stretch:70%;color:var(--yel)}
+.stats b{display:block;white-space:nowrap;font-size:clamp(30px,4.6vw,60px);line-height:.9;font-weight:900;font-stretch:70%;color:var(--yel)}
 .stats span{font-size:14px;color:#c9c9d0;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 .feat{background:var(--yel);color:#111;border-radius:22px;padding:24px 26px;transform:rotate(1.2deg);box-shadow:0 0 0 3px #111,10px 10px 0 var(--red)}
 .feat .k .fl{height:1em;vertical-align:-.12em;margin-right:2px;border-radius:2px}
@@ -126,6 +126,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 .post button{margin:12px 20px 0}
 button{font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.04em;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:hover{background:var(--ink);color:var(--bg)}
+.fov{position:absolute;z-index:60;margin:0;transform:none;box-shadow:0 0 0 3px #111,10px 10px 0 var(--red),0 24px 60px rgba(0,0,0,.45)}.fov .t{max-height:none;mask-image:none;-webkit-mask-image:none}.fov .fclose{margin-left:auto;padding:6px 12px}.fa button.fread{border:0;border-bottom:3px solid #111;border-radius:0;padding:0}
 .fa{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.fa button{font:inherit;font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
 #jeu .jsub{font-size:17px;max-width:62ch}#page #jeu h2{white-space:nowrap;font-size:clamp(17px,6.2vw,46px)!important;line-height:1.1}#jeu select:disabled{opacity:.55;cursor:not-allowed}#jeu .jz select,#jeu select,#jeu input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid currentColor;background:var(--bg,#fff);color:inherit}
 .jhead{display:flex;justify-content:space-between;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.06em;margin:18px 0 10px}
@@ -392,9 +393,23 @@ function jeuPage(){const T0=jt();
 document.addEventListener('click',e=>{if(e.target.closest('#jnext')){JG.i++;JG.g=[];JG.done=false;JG.won=false;if(JG.i>=JG.L.length)JG.end=true;jdraw();$('jeu').scrollIntoView({behavior:'smooth'})}else if(e.target.closest('#jagain'))jnew()});
 
 function fpool(){if(FULL){const top=new Set(P.slice(0,30).map(p=>p.id));return P.filter(p=>p.dec&&!top.has(p.id))}return (AGG&&AGG.decs)||[]}
-function feat(next){const L=fpool();if(!L.length)return;let f=!next&&L.find(p=>p.id===FID);if(!f){const o=L.filter(p=>p.id!==FID);f=o[Math.floor(Math.random()*o.length)]||L[0]}FID=f.id;
- $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><a href="#a-${f.id}">${t().read} →</a><button type="button" id="fnext">${t().another}</button></p><p><a href="#decisions">${t().allc}</a></p>`}
-document.addEventListener('click',e=>{if(e.target.closest('#fnext'))feat(true)});
+let FCUR=null;
+function feat(next){const L=fpool();if(!L.length)return;let f=!next&&L.find(p=>p.id===FID);if(!f){const o=L.filter(p=>p.id!==FID);f=o[Math.floor(Math.random()*o.length)]||L[0]}FID=f.id;FCUR=f;
+ $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fread">${t().read} →</button><button type="button" class="fnext">${t().another}</button></p><p><a href="#decisions">${t().allc}</a></p>`;
+ if($('fov'))fopen()}
+// « Lire la suite » : l'article se déroule par-dessus le site ; un clic ailleurs le referme
+function fopen(){const f=FCUR;if(!f)return;let o=$('fov');const r=$('feat').getBoundingClientRect();
+ if(!o){o=document.createElement('article');o.id='fov';o.className='feat fov';o.setAttribute('role','dialog');document.body.appendChild(o)}
+ o.style.left=(r.left+scrollX)+'px';o.style.top=(r.top+scrollY)+'px';o.style.width=r.width+'px';
+ o.innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fnext">${t().another}</button><button type="button" class="fclose" aria-label="${lang==='en'?'Close':'Fermer'}">✕</button></p><p><a href="#decisions">${t().allc}</a></p>`;
+ $('feat').style.visibility='hidden'}
+function fclose(){const o=$('fov');if(o)o.remove();$('feat').style.visibility=''}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.fnext')){feat(true);return}
+ if(e.target.closest('.fread')){fopen();return}
+ if(e.target.closest('.fclose')||($('fov')&&!e.target.closest('#fov')))fclose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fclose()});
+addEventListener('resize',()=>{if($('fov'))fopen()});
 function draw(){
  const v=view(),r=rows(),k=Math.max(0,K.indexOf(v)),ci=C.indexOf(v);
  $('nav').innerHTML=K.map((c,n)=>c==='quiz'?'':`<a href="#${c}" aria-current="${c===v||(c==='compteurs'&&(v.startsWith('g-')||v==='methode'))||(c==='jeu'&&v==='quiz')}">${esc(t().v[n])}</a>`).join('');
