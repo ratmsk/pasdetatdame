@@ -61,6 +61,10 @@ def spans(t):
         while b > a and t[b - 1] in ' \u202f\u00a0':
             b -= 1
         out.append([a, b])
+    # un nombre seul après « coûter » / « cost » (ex. « qui pourrait en coûter 25 ») est aussi un montant
+    for m in re.finditer(rf"(?:co[ûu]ter|co[ûu]te|cost|costs|costing)\s+(?:plus de\s+|more than\s+|up to\s+)?({NUM})", t[:end], re.I):
+        if not any(x <= m.start(1) < y for x, y in out):
+            out.append([m.start(1), m.end(1)])
     # les fourchettes : « de 2,5 à 3 milliards » → la première borne aussi
     for x, y in list(out):
         m = BEFORE.search(t[max(0, x - 40):x])
@@ -100,6 +104,66 @@ def masked(t):
     return apply(t[:end], sp).replace('█', '███')
 
 
+INIT = re.compile(r"(?:prévue?s?|annoncée?s?|budget(?:s)? initial|budgétée?|budgétisée?|initialement|à l['’]origine|au départ|promise?s?|devis|estimée? à l['’]origine|estimation initiale|chiffrée? au départ|planned|originally|initially|budgeted|budget of|initial budget|initial estimate|initial cost|promised|announced|first estimated)", re.I)
+
+
+def value(s):
+    """Valeur d'un montant en millions (unités de la monnaie du texte), ou None."""
+    m = re.search(NUM, s)
+    if m:
+        n = re.sub(r"[ \u202f\u00a0’']", '', m.group(0))
+        if re.search(r'[.,]\d{3}$', n) and not re.search(r'[.,]\d{1,2}$', n):
+            n = re.sub(r'[.,]', '', n)
+        else:
+            n = re.sub(r'[.,](?=.*[.,])', '', n).replace(',', '.')
+        try:
+            v = float(n)
+        except ValueError:
+            return None
+    elif re.search(r'\b(un|une|a|one)\b', s, re.I):
+        v = 1.0
+    else:
+        return None
+    if re.search(r'milliard|billion|\bbn\b|mrd|\bmds?\b', s, re.I):
+        return v * 1000
+    if re.search(r'trillion|\btn\b', s, re.I):
+        return v * 1e6
+    if re.search(r'million|\bm\b|mio', s, re.I):
+        return v
+    if re.search(r'millier|thousand|\bk\b|mille', s, re.I):
+        return v / 1000
+    return v / 1e6
+
+
+def kept(t, sp, w):
+    """Montants laissés visibles : le coût de départ annoncé (budget initial, devis, montant promis),
+    sauf s'il est proche de la réponse (w), pour garder le point de départ sans donner d'indice."""
+    import math
+    keep = set()
+    for i, (a, b) in enumerate(sp):
+        s = t[a:b]
+        if re.fullmatch(rf'{NUM}', s.strip()):
+            continue  # première borne d'une fourchette : suit la décision de la borne suivante
+        ctx = t[max(0, a - 70):a]
+        ctx = re.split(r'[.!?\n]\s', ctx)[-1]
+        v = value(s)
+        if v and INIT.search(ctx) and abs(math.log(v / w)) > math.log(1.6):
+            keep.add(i)
+            if i > 0 and re.fullmatch(rf'{NUM}', t[sp[i - 1][0]:sp[i - 1][1]].strip()) and sp[i - 1][1] >= a - 6:
+                keep.add(i - 1)
+            v0 = v
+            break  # un seul montant de départ, pour ne pas laisser calculer la réponse
+    else:
+        return keep
+    for i, (a, b) in enumerate(sp):  # le même montant de départ répété ailleurs (titre, texte) reste visible aussi
+        v = value(t[a:b])
+        if v and not re.fullmatch(rf'{NUM}', t[a:b].strip()) and abs(v / v0 - 1) < 0.01:
+            keep.add(i)
+            if i > 0 and re.fullmatch(rf'{NUM}', t[sp[i - 1][0]:sp[i - 1][1]].strip()) and sp[i - 1][1] >= a - 6:
+                keep.add(i - 1)
+    return keep
+
+
 def item(p, cur):
     out = {'id': p['id'], 'date': p['date'][:10], 'c': p.get('c'), 'w': p['w'], 'cur': cur}
     for k in ('mp', 'img', 'fl'):
@@ -113,6 +177,8 @@ def item(p, cur):
         m = apply(t[:end], sp)
         if LEAK.search(m) or not sp:
             return None  # un montant resterait visible : article exclu du jeu
+        k = kept(t, sp, p['w'])
+        sp = [x for i, x in enumerate(sp) if i not in k]
         out[lang] = t
         u = lambda i: len(t[:i].encode('utf-16-le')) // 2  # positions en unités UTF-16, comme en JavaScript
         out['m' + lang] = [u(end), [[u(a), u(b)] for a, b in sp]]
