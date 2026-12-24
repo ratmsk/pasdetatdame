@@ -400,7 +400,7 @@ function feat(next){const L=fpool();if(!L.length)return;let f=!next&&L.find(p=>p
 // « Lire la suite » : l'article se déroule par-dessus le site ; un clic ailleurs le referme
 function fopen(){const f=FCUR;if(!f)return;let o=$('fov');const r=$('feat').getBoundingClientRect();
  if(!o){o=document.createElement('article');o.id='fov';o.className='feat fov';o.setAttribute('role','dialog');document.body.appendChild(o)}
- o.style.left=(r.left+scrollX)+'px';o.style.top=(r.top+scrollY)+'px';o.style.width=r.width+'px';
+ const F=$('feat'),cs=getComputedStyle(F);o.style.width=F.offsetWidth+'px';o.style.transform=cs.transform==='none'?'none':cs.transform;o.style.transformOrigin='50% '+(F.offsetHeight/2)+'px';const pr=F.getBoundingClientRect();o.style.left=(pr.left+pr.width/2-F.offsetWidth/2+scrollX)+'px';o.style.top=(pr.top+pr.height/2-F.offsetHeight/2+scrollY)+'px';
  o.innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fnext">${t().another}</button><button type="button" class="fclose" aria-label="${lang==='en'?'Close':'Fermer'}">✕</button></p><p><a href="#decisions">${t().allc}</a></p>`;
  $('feat').style.visibility='hidden'}
 function fclose(){const o=$('fov');if(o)o.remove();$('feat').style.visibility=''}
