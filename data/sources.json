@@ -1,115 +1,152 @@
 {
- "date": "2026-12-22",
- "liens": 1422,
- "ok": 1180,
- "incertains": 221,
+ "date": "2026-12-28",
+ "liens": 4341,
+ "ok": 3668,
+ "incertains": 633,
  "remplaces": [
   {
-   "url": "https://dailynews.gov.bw/news-detail/91294",
-   "archive": "https://web.archive.org/web/20260530071524/https://dailynews.gov.bw/news-detail/91294",
+   "url": "https://africa.com/apo/uganda-audit-lubowa-hospital-project-allow-mps-visit",
+   "archive": "https://web.archive.org/web/20261001035015/https://www.africa.com/apo/uganda-audit-lubowa-hospital-project-allow-mps-visit",
    "articles": [
-    "x-af-040"
+    "x-af-558"
    ],
    "statut": 404
   },
   {
-   "url": "https://fda.gov/media/176623/download",
-   "archive": "https://web.archive.org/web/20260808135635/https://www.fda.gov/media/176623/download",
+   "url": "https://atlantic.ctvnews.ca/n-b-auditor-general-finds-173-million-in-travel-nurse-contracts-did-not-demonstrate-value-for-money-1.6912790",
+   "archive": "https://web.archive.org/web/20241201212415/https://atlantic.ctvnews.ca/n-b-auditor-general-finds-173-million-in-travel-nurse-contracts-did-not-demonstrate-value-for-money-1.6912790",
    "articles": [
-    "s-us-21"
+    "x-na-173"
    ],
    "statut": 404
   },
   {
-   "url": "https://live.comune.venezia.it/sites/live.comune.venezia.it/files/articoli/allegati/CDA_report2025.pdf",
-   "archive": "https://web.archive.org/web/20250802151606/https://live.comune.venezia.it/sites/live.comune.venezia.it/files/articoli/allegati/CDA_report2025.pdf",
+   "url": "https://atlantic.ctvnews.ca/nova-scotia-auditor-critical-of-province-s-34-5-million-purchase-of-unfinished-hotel-1.6766821",
+   "archive": "https://web.archive.org/web/20240227040355/https://atlantic.ctvnews.ca/nova-scotia-auditor-critical-of-province-s-34-5-million-purchase-of-unfinished-hotel-1.6766821",
    "articles": [
-    "s-it-33"
+    "x-na-175"
    ],
    "statut": 404
   },
   {
-   "url": "https://newamerica.org/education-policy/edcentral/new-dc-regulations-bring-changes-child-care",
-   "archive": "https://web.archive.org/web/20251115211829/https://www.newamerica.org/education-policy/edcentral/new-dc-regulations-bring-changes-child-care/",
+   "url": "https://idi.no/images/2025/07/Tuvalu%20CCAA%20FINAL%20AUDIT%20REPORT.pdf",
+   "archive": "https://web.archive.org/web/20251030014204/https://idi.no/images/2025/07/Tuvalu%20CCAA%20FINAL%20AUDIT%20REPORT.pdf",
    "articles": [
-    "x-us-30"
+    "x-oc-160"
    ],
    "statut": 404
   },
   {
-   "url": "https://wtop.com/world/2025/12/nepal-charges-55-people-and-a-chinese-company-with-alleged-inflation-of-airport-costs-by-74m",
-   "archive": "https://web.archive.org/web/20260123021237/https://wtop.com/world/2025/12/nepal-charges-55-people-and-a-chinese-company-with-alleged-inflation-of-airport-costs-by-74m/",
+   "url": "https://idi.no/images/2025/10/Salomon%20Islands%20CCAA%20Audit%20Report%202025.pdf",
+   "archive": "https://web.archive.org/web/20251030020402/https://idi.no/images/2025/10/Salomon%20Islands%20CCAA%20Audit%20Report%202025.pdf",
    "articles": [
-    "x-as-048"
+    "x-oc-296"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.1news.co.nz/2026/09/23/botched-biometric-project-costs-blown-out-to-507-million-mbie/",
-   "archive": "https://web.archive.org/web/20260924065411/https://www.1news.co.nz/2026/09/23/botched-biometric-project-costs-blown-out-to-507-million-mbie/",
+   "url": "https://ohioauditor.gov/news/PressReleases/Details/7824",
+   "archive": "https://web.archive.org/web/20260717005351/https://ohioauditor.gov/news/pressreleases/Details/7824",
    "articles": [
-    "x-oc-007"
+    "x-na-350"
+   ],
+   "statut": "dns"
+  },
+  {
+   "url": "https://parliament.gov.vu/images/PAC%20Inquiry%20Reports/PAC%20investigations%202021.pdf",
+   "archive": "https://web.archive.org/web/20260523153909/https://parliament.gov.vu/images/PAC%20Inquiry%20Reports/PAC%20investigations%202021.pdf",
+   "articles": [
+    "x-oc-294"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.1news.co.nz/2026/11/12/rnzs-unlawful-overdraft-was-signed-off-by-the-board/",
-   "archive": "https://web.archive.org/web/20261114103816/https://www.1news.co.nz/2026/11/12/rnzs-unlawful-overdraft-was-signed-off-by-the-board/",
+   "url": "https://waikatoregion.govt.nz/community/whats-happening/news/media-releases/council-terminates-pump-station-project",
+   "archive": "https://web.archive.org/web/20250128180255/https://www.waikatoregion.govt.nz/community/whats-happening/news/media-releases/council-terminates-pump-station-project/",
    "articles": [
-    "x-oc-003"
+    "x-oc-245"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.banquedesterritoires.fr/certificats-deconomies-denergie-la-cour-des-comptes-plaide-pour-une-reforme-structurelle-dampleur",
-   "archive": "https://web.archive.org/web/20260516200542/https://www.banquedesterritoires.fr/certificats-deconomies-denergie-la-cour-des-comptes-plaide-pour-une-reforme-structurelle-dampleur",
+   "url": "https://www.1news.co.nz/2026/10/31/government-shelves-proposed-system-to-transform-family-violence-responses/",
+   "archive": "https://web.archive.org/web/20261113053322/https://www.1news.co.nz/2026/10/31/government-shelves-proposed-system-to-transform-family-violence-responses/",
    "articles": [
-    "6b12171e714919c4a8573a05"
+    "x-oc-190"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.banquedesterritoires.fr/suppression-des-vols-interieurs-de-courte-duree-le-decret-est-paru",
-   "archive": "https://web.archive.org/web/20261012001109/https://www.banquedesterritoires.fr/suppression-des-vols-interieurs-de-courte-duree-le-decret-est-paru",
+   "url": "https://www.assembly.pe.ca/sites/www.assembly.pe.ca/files/Capital%20Project%20Management%20Report%20-%20June%202026.pdf",
+   "archive": "https://web.archive.org/web/20260718213004/https://www.assembly.pe.ca/sites/www.assembly.pe.ca/files/Capital%20Project%20Management%20Report%20-%20June%202026.pdf",
    "articles": [
-    "s-fr-32"
+    "x-na-174"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.belganewsagency.eu/brussels-european-parliament-set-for-455m-renovation",
-   "archive": "https://web.archive.org/web/20260611103057/https://www.belganewsagency.eu/brussels-european-parliament-set-for-455m-renovation",
+   "url": "https://www.bloombergquint.com/politics/hungary-s-pandemic-woe-how-to-get-rid-of-all-those-ventilators",
+   "archive": "https://web.archive.org/web/20210510053054/https://www.bloombergquint.com/politics/hungary-s-pandemic-woe-how-to-get-rid-of-all-those-ventilators",
    "articles": [
-    "x-eu-08"
+    "x-eo-018"
+   ],
+   "statut": "dns"
+  },
+  {
+   "url": "https://www.libyaherald.com/2021/02/11/serraj-government-failed-to-decrease-diplomatic-posts-spending-increased-missions-with-5-missions-in-one-country-audit-bureau/",
+   "archive": "https://web.archive.org/web/20210302195559/https://www.libyaherald.com/2021/02/11/serraj-government-failed-to-decrease-diplomatic-posts-spending-increased-missions-with-5-missions-in-one-country-audit-bureau/",
+   "articles": [
+    "x-af-578"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.janes.com/defence-news/questions-emerge-over-australias-hunter-class-frigate-programme/",
-   "archive": "https://web.archive.org/web/20230524001705/https://www.janes.com/defence-news/questions-emerge-over-australias-hunter-class-frigate-programme/",
+   "url": "https://www.paauditor.gov/press-releases/auditor-general-depasquale-penndot-audit-finds-4-2-billion-diverted-from-repairing-roads-bridges",
+   "archive": "https://web.archive.org/web/20240720183741/https://www.paauditor.gov/press-releases/auditor-general-depasquale-penndot-audit-finds-4-2-billion-diverted-from-repairing-roads-bridges",
    "articles": [
-    "x-au-21"
+    "x-na-180"
    ],
    "statut": 404
   },
   {
-   "url": "https://www.nippon.com/en/articles/-/56965",
-   "archive": "https://web.archive.org/web/20261107185012/https://www.nippon.com/en/articles/-/56965",
+   "url": "https://www.presseportal.de/en/pm/111458/6163077",
+   "archive": "https://web.archive.org/web/20251212082501/https://www.presseportal.de/en/pm/111458/6163077",
    "articles": [
-    "x-as-007"
+    "x-eu-124"
    ],
-   "statut": 404
+   "statut": 410
   },
   {
-   "url": "https://www.pcwelt.de/news/Luca-App-Immer-mehr-Bundeslaender-steigen-aus-11172461.html",
-   "archive": "https://web.archive.org/web/20220517134448/https://www.pcwelt.de/news/Luca-App-Immer-mehr-Bundeslaender-steigen-aus-11172461.html",
+   "url": "https://www.samoaobserver.ws/category/article/26936",
+   "archive": "https://web.archive.org/web/20220818222346/https://www.samoaobserver.ws/category/article/26936",
    "articles": [
-    "s-de-23"
+    "x-oc-135"
    ],
    "statut": 404
   }
  ],
  "morts_sans_archive": [
+  {
+   "url": "https://eutraining.eu/content/epso-halts-testing-and-postpones-competitions",
+   "articles": [
+    "x-eu-290"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://local10.com/news/national/2020/04/16/puerto-rico-cancels-contracts-amid-federal-coronavirus-probe",
+   "articles": [
+    "x-na-137"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://m.cscca.gouv.ht/uploads/bannieres/documents/1765466699_cscca_rapport_15_ans_finances_publiques.pdf",
+   "articles": [
+    "x-na-246"
+   ],
+   "statut": 404
+  },
   {
    "url": "https://madridinforma.eldiario.es/?p=50127",
    "articles": [
@@ -125,9 +162,30 @@
    "statut": 404
   },
   {
+   "url": "https://oldwp.civil.ge/?p=492985",
+   "articles": [
+    "x-as-220"
+   ],
+   "statut": "dns"
+  },
+  {
+   "url": "https://opa.cnmi.gov/storage/2026/04/OPA-Report-No.-26-02-Audit-of-the-Citizen-Centric-Report-Program.pdf",
+   "articles": [
+    "x-oc-278"
+   ],
+   "statut": 404
+  },
+  {
    "url": "https://osservatoriocpi.unicatt.it/content/dam/siti-web/ricerca/osservatorio_cpi/pubblicazioni/2026/ocpi-Multe",
    "articles": [
     "s-it-08"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://parlement.com/id/vkeo7ax2e0zp/nieuws/eu_fisheries_controls_more_efforts",
+   "articles": [
+    "x-eu-149"
    ],
    "statut": 404
   },
@@ -139,6 +197,13 @@
    "statut": 404
   },
   {
+   "url": "https://www.dawan.africa/news/somalia-auditor-general-cannot-verify-dollar422-million-in-port-revenue-for-2025",
+   "articles": [
+    "x-af-166"
+   ],
+   "statut": 404
+  },
+  {
    "url": "https://www.efv.admin.ch/dam/efv/fr/dokumente/finanzstatistik/sonderauswertungen/roh-steuerausschoepfung-25.pdf.download.pdf/Roh-Steuerausschoepfung-2025-f.pdf",
    "articles": [
     "6b074dc7209be591e2e1b186"
@@ -146,9 +211,79 @@
    "statut": 404
   },
   {
+   "url": "https://www.eppo.europa.eu/en/news/czechia-one-person-and-one-company-convicted-eu650-000-eu-funding-fraud-relating-mining",
+   "articles": [
+    "x-eu-424"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.eppo.europa.eu/en/node/1081",
+   "articles": [
+    "x-eu-433"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.eppo.europa.eu/en/node/964",
+   "articles": [
+    "x-eu-450"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.gefieo.org/sites/default/files/documents/projects/ters/3987-ter-2020-final.pdf",
+   "articles": [
+    "x-er-036"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.gefieo.org/sites/default/files/documents/projects/tes/3362-terminal-evaluation.pdf",
+   "articles": [
+    "x-er-035"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.libyaherald.com/2018/05/24/audit-bureau-releases-its-2017-annual-report/",
+   "articles": [
+    "x-af-198"
+   ],
+   "statut": 404
+  },
+  {
    "url": "https://www.news24.com/world/news/guatemala-cancels-order-for-russian-vaccines-20210728",
    "articles": [
     "x-na-092"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.odt.co.nz/node/1416227",
+   "articles": [
+    "x-oc-404"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.odt.co.nz/node/3019893",
+   "articles": [
+    "x-oc-515"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.pasai.org/s/Audit-Report-on-Chuuk-State-Department-of-Health.pdf",
+   "articles": [
+    "x-oc-114"
+   ],
+   "statut": 404
+  },
+  {
+   "url": "https://www.samoanews.com/node/135934",
+   "articles": [
+    "x-oc-237"
    ],
    "statut": 404
   },
