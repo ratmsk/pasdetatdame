@@ -436,7 +436,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#jnext')){JG.i++;JG.g
 function fpool(){if(FULL){const top=new Set(P.slice(0,30).map(p=>p.id));return P.filter(p=>p.dec&&!top.has(p.id))}return (AGG&&AGG.decs)||[]}
 let FCUR=null;
 function feat(next){const L=fpool();if(!L.length)return;let f=!next&&L.find(p=>p.id===FID);if(!f){const o=L.filter(p=>p.id!==FID);f=o[Math.floor(Math.random()*o.length)]||L[0]}FID=f.id;FCUR=f;
- $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fread">${t().read} →</button><button type="button" class="fnext">${t().another}</button><button type="button" class="fshare" aria-expanded="false">↗ ${t().share}</button></p><div class="sh fsh" hidden>${shareLinks(f)}</div><p><a href="#decisions">${t().allc}</a></p>`;
+ $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fread">${t().read} →</button><button type="button" class="fnext">${t().another}</button></p><p><a href="#decisions">${t().allc}</a></p>`;
  if($('fov'))fopen()}
 // « Lire la suite » : l'article se déroule par-dessus le site ; un clic ailleurs le referme
 function fopen(){const f=FCUR;if(!f)return;let o=$('fov');const r=$('feat').getBoundingClientRect();
