@@ -127,6 +127,7 @@ nav a[aria-current=true]{background:var(--yel);color:#111}
 button{font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.04em;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:hover{background:var(--ink);color:var(--bg)}
 .fov{position:absolute;z-index:60;margin:0;transform:none;box-shadow:0 0 0 3px #111,10px 10px 0 var(--red),0 24px 60px rgba(0,0,0,.45)}.fov .t{max-height:none;mask-image:none;-webkit-mask-image:none}.fov .fclose{margin-left:auto;padding:6px 12px}.fa button.fread{border:0;border-bottom:3px solid #111;border-radius:0;padding:0}
+.fsh{margin:2px 0 12px}.fsh a,.fsh button{background:#fff;color:#111;border-color:#111}.fsh a:hover{background:#111;color:#fff}
 .fa{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.fa button{font:inherit;font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
 #jeu .jsub{font-size:17px;max-width:62ch}#page #jeu h2{white-space:nowrap;font-size:clamp(17px,6.2vw,46px)!important;line-height:1.1}#jeu select:disabled{opacity:.55;cursor:not-allowed}#jeu .jz select,#jeu select,#jeu input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid currentColor;background:var(--bg,#fff);color:inherit}
 .jhead{display:flex;justify-content:space-between;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.06em;margin:18px 0 10px}
@@ -435,17 +436,19 @@ document.addEventListener('click',e=>{if(e.target.closest('#jnext')){JG.i++;JG.g
 function fpool(){if(FULL){const top=new Set(P.slice(0,30).map(p=>p.id));return P.filter(p=>p.dec&&!top.has(p.id))}return (AGG&&AGG.decs)||[]}
 let FCUR=null;
 function feat(next){const L=fpool();if(!L.length)return;let f=!next&&L.find(p=>p.id===FID);if(!f){const o=L.filter(p=>p.id!==FID);f=o[Math.floor(Math.random()*o.length)]||L[0]}FID=f.id;FCUR=f;
- $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fread">${t().read} →</button><button type="button" class="fnext">${t().another}</button></p><p><a href="#decisions">${t().allc}</a></p>`;
+ $('feat').innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fread">${t().read} →</button><button type="button" class="fnext">${t().another}</button><button type="button" class="fshare" aria-expanded="false">↗ ${t().share}</button></p><div class="sh fsh" hidden>${shareLinks(f)}</div><p><a href="#decisions">${t().allc}</a></p>`;
  if($('fov'))fopen()}
 // « Lire la suite » : l'article se déroule par-dessus le site ; un clic ailleurs le referme
 function fopen(){const f=FCUR;if(!f)return;let o=$('fov');const r=$('feat').getBoundingClientRect();
  if(!o){o=document.createElement('article');o.id='fov';o.className='feat fov';o.setAttribute('role','dialog');document.body.appendChild(o)}
  const F=$('feat'),cs=getComputedStyle(F);o.style.width=F.offsetWidth+'px';o.style.transform=cs.transform==='none'?'none':cs.transform;o.style.transformOrigin='50% '+(F.offsetHeight/2)+'px';const pr=F.getBoundingClientRect();o.style.left=(pr.left+pr.width/2-F.offsetWidth/2+scrollX)+'px';o.style.top=(pr.top+pr.height/2-F.offsetHeight/2+scrollY)+'px';
- o.innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fnext">${t().another}</button><button type="button" class="fclose" aria-label="${lang==='en'?'Close':'Fermer'}">✕</button></p><p><a href="#decisions">${t().allc}</a></p>`;
+ o.innerHTML=`<div class="k">🎲 ${t().rnd} · ${fmt(f.date)}</div><p class="t">${link(tx(f))}</p><p class="fa"><button type="button" class="fnext">${t().another}</button><button type="button" class="fshare" aria-expanded="false">↗ ${t().share}</button><button type="button" class="fclose" aria-label="${lang==='en'?'Close':'Fermer'}">✕</button></p><div class="sh fsh" hidden>${shareLinks(f)}</div><p><a href="#decisions">${t().allc}</a></p>`;
  $('feat').style.visibility='hidden'}
 function fclose(){const o=$('fov');if(o)o.remove();$('feat').style.visibility=''}
 document.addEventListener('click',e=>{
  if(e.target.closest('.fnext')){feat(true);return}
+ const fs=e.target.closest('.fshare');if(fs){const f=FCUR;if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:ptitle(f),url:purl(f)}).catch(()=>{});return}const box=fs.closest('.feat').querySelector('.fsh');box.hidden=!box.hidden;fs.setAttribute('aria-expanded',!box.hidden);return}
+ const fc=e.target.closest('.fsh [data-a="copy"]');if(fc){const u=purl(FCUR);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{fc.textContent=t().copied}).catch(()=>prompt('',u));return}
  if(e.target.closest('.fread')){fopen();return}
  if(e.target.closest('.fclose')||($('fov')&&!e.target.closest('#fov')))fclose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fclose()});
