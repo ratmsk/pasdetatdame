@@ -260,6 +260,7 @@ def page(p, lang):
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E_(title)} | {E_(NAME)}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="{E_(desc)}">
 <link rel="canonical" href="{E_(url)}">
 <link rel="alternate" hreflang="fr" href="{E_(url_fr)}">
