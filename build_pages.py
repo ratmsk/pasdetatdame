@@ -211,6 +211,24 @@ def related(p, lang, n=5):
     return [q for _, q in r[:n]]
 
 
+FLAG_RE = re.compile('[\U0001F1E6-\U0001F1FF]{2}')
+FLAG_CDN = 'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/'
+
+
+def _flag_img(m):
+    c = ''.join(chr(ord(ch) - 0x1F1E6 + 97) for ch in m.group(0))
+    return f'<img class="fl" src="{FLAG_CDN}{c}.svg" alt="{c.upper()}" width="20" height="15">'
+
+
+def flagify(html):
+    """Les drapeaux emoji ne s'affichent pas sous Windows : dans le corps de la page,
+    on les remplace par de petites images (comme sur l'accueil). Les attributs et le <head> ne changent pas."""
+    i = html.find('<body>')
+    head, body = html[:i], html[i:]
+    body = re.sub(r'>([^<]+)<', lambda m: '>' + FLAG_RE.sub(_flag_img, m.group(1)) + '<', body)
+    return head + body
+
+
 def page(p, lang):
     text = ptext(p, lang)
     title, desc = parts(text)
@@ -296,6 +314,7 @@ p.src{{font-size:14px;color:var(--mut);word-break:break-word}}a{{color:inherit}}
 .cta{{display:inline-block;margin:18px 0;background:var(--yel);color:#111114;font-weight:800;padding:10px 18px;border-radius:999px;text-decoration:none}}
 h2{{font-size:20px;margin-top:36px}}ul{{padding-left:20px}}li{{margin:.4em 0}}
 details{{margin:16px 0;padding:12px 16px;border:2px solid var(--ink);border-radius:12px}}summary{{font-weight:800;cursor:pointer}}
+img.fl{{display:inline-block;width:1.15em;height:auto;aspect-ratio:4/3;vertical-align:-.1em;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);margin-right:.1em}}
 footer{{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--mut)}}
 </style>
 </head><body>
@@ -458,7 +477,7 @@ def main():
             continue
         for lang, d in (('fr', 'a'), ('en', os.path.join('en', 'a'))):
             with open(os.path.join(ROOT, d, pid + '.html'), 'w', encoding='utf-8') as f:
-                f.write(page(p, lang))
+                f.write(flagify(page(p, lang)))
         ids.append((pid, p['date'][:10]))
         n += 1
     sitemap(ids)
