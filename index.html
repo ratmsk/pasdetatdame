@@ -61,8 +61,9 @@ nav{display:flex;flex-wrap:nowrap;gap:clamp(2px,.4vw,6px);width:100%;padding-bot
 nav a{flex:none;color:#f3f1e8;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:flex;align-items:center;border:2px solid transparent}
 nav a:hover{border-color:#f3f1e8}
 nav a[aria-current=true]{background:var(--yel);color:#111}
-@media(max-width:1180px){nav a{font-size:clamp(10.5px,1.18vw,14px);padding:6px clamp(5px,.9vw,14px);letter-spacing:.01em;min-height:34px}}
-@media(max-width:760px){nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}nav a{font-size:12px;padding:6px 9px}}
+@media(max-width:1300px){nav a{font-size:clamp(10px,1.05vw,14px);padding:6px clamp(4px,.75vw,14px);letter-spacing:0;min-height:34px}}
+@media(max-width:760px){nav a{font-size:12px;padding:6px 9px}}
+nav.ovf{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
 
 /* hero */
 .hero{background:#111114;color:#f3f1e8;border-top:1px solid #2a2a30;position:relative;overflow:hidden}
@@ -454,6 +455,7 @@ function chrome(){
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  feat();
 }
+function navOvf(){const n=$('nav');if(n)n.classList.toggle('ovf',n.scrollWidth>n.clientWidth+1)}addEventListener('resize',navOvf);addEventListener('load',navOvf);if(document.fonts)document.fonts.ready.then(navOvf);
 let FID=null;const PGS=['apropos','contact','methode','jeu','carte','dette','widget'];
 // ---------- Jeu « Devinez le gaspillage » ----------
 let JD=null,JG=null,JZ='',JZC='';
