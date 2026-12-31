@@ -61,8 +61,7 @@ nav{display:flex;flex-wrap:nowrap;gap:clamp(2px,.4vw,6px);width:100%;padding-bot
 nav a{flex:none;color:#f3f1e8;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:flex;align-items:center;border:2px solid transparent}
 nav a:hover{border-color:#f3f1e8}
 nav a[aria-current=true]{background:var(--yel);color:#111}
-@media(max-width:1300px){nav a{font-size:clamp(10px,1.05vw,14px);padding:6px clamp(4px,.75vw,14px);letter-spacing:0;min-height:34px}}
-@media(max-width:760px){nav a{font-size:12px;padding:6px 9px}}
+nav a{font-size:var(--nf,14px);padding:6px calc(var(--nf,14px)*.85);min-height:34px}
 nav.ovf{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
 
 /* hero */
@@ -455,7 +454,7 @@ function chrome(){
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  feat();
 }
-function navOvf(){const n=$('nav');if(n)n.classList.toggle('ovf',n.scrollWidth>n.clientWidth+1)}addEventListener('resize',navOvf);addEventListener('load',navOvf);if(document.fonts)document.fonts.ready.then(navOvf);
+function navOvf(){const n=$('nav');if(!n)return;n.classList.remove('ovf');let f=14;n.style.setProperty('--nf',f+'px');while(n.scrollWidth>n.clientWidth+1&&f>11){f-=.5;n.style.setProperty('--nf',f+'px')}n.classList.toggle('ovf',n.scrollWidth>n.clientWidth+1)}addEventListener('resize',navOvf);addEventListener('load',navOvf);if(document.fonts)document.fonts.ready.then(navOvf);
 let FID=null;const PGS=['apropos','contact','methode','jeu','carte','dette','widget'];
 // ---------- Jeu « Devinez le gaspillage » ----------
 let JD=null,JG=null,JZ='',JZC='';
@@ -524,7 +523,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fclose()});
 addEventListener('resize',()=>{if($('fov'))fopen()});
 function draw(){
  const v=view(),r=rows(),k=Math.max(0,K.indexOf(v)),ci=C.indexOf(v);
- $('nav').innerHTML=K.map((c,n)=>c==='quiz'?'':`<a href="#${c}" aria-current="${c===v||(c==='compteurs'&&(v.startsWith('g-')||v==='methode'))||(c==='jeu'&&v==='quiz')}">${esc(t().v[n])}</a>`).join('');
+ $('nav').innerHTML=K.map((c,n)=>c==='quiz'?'':`<a href="#${c}" aria-current="${c===v||(c==='compteurs'&&(v.startsWith('g-')||v==='methode'))||(c==='jeu'&&v==='quiz')}">${esc(t().v[n])}</a>`).join('');navOvf();
  {const gs=$('gsw'),gj=v==='quiz'||v==='jeu';gs.hidden=!gj;if(gj)gs.innerHTML=`<a href="#quiz" aria-current="${v==='quiz'}">❓ ${esc(t().v[4])}</a><a href="#jeu" aria-current="${v==='jeu'}">🎯 ${esc(J[lang].t)}</a>`}
  if(ci>=0)$('h').innerHTML=`<span class="hf" aria-hidden="true">${flag(FL[v])}</span>${esc(t().pays[v])}`;else if(v.startsWith('p-'))$('h').innerHTML=`<span class="hf" aria-hidden="true">${flag(rfl(v.slice(2)))}</span>${esc(cname(v.slice(2)))}`;else if(v.startsWith('g-')){const c=v.slice(2);$('h').innerHTML=`<span class="hf" aria-hidden="true">${flag(CUR[c]?FL[c]:rfl(c))}</span>${esc(t().wst)} · ${esc(CUR[c]?t().pays[c]:pname(c))}`}else if(v.startsWith('c-'))$('h').textContent=t().cont[v.slice(2)]||'';else $('h').textContent=v.startsWith('a-')?t().one1:k?t().v[k]:t().all;
  $('back').hidden=!v.startsWith('a-');$('back').textContent=t().allp;syncH();
