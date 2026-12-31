@@ -318,7 +318,7 @@ img.fl{{display:inline-block;width:1.15em;height:auto;aspect-ratio:4/3;vertical-
 footer{{max-width:720px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--mut)}}
 </style>
 </head><body>
-<header><a href="{home}">{E_("Pas d'état ")}<b>{E_("d'âme")}</b></a><nav><a href="{home}">{E_(T['home'])}</a><a href="{E_(other)}" hreflang="{'en' if lang == 'fr' else 'fr'}">{E_(T['other'])}</a></nav></header>
+<header><a href="{home}">{E_("Pas d'état ")}<b>{E_("d'âme")}</b>.org</a><nav><a href="{home}">{E_(T['home'])}</a><a href="{E_(other)}" hreflang="{'en' if lang == 'fr' else 'fr'}">{E_(T['other'])}</a></nav></header>
 <main><article>
 <div class="meta">{E_(meta)}</div>{money_html}
 <h1>{E_(h1)}</h1>
