@@ -8,8 +8,13 @@ import json, os, sys, time, datetime, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'dette.json')
+V = 2  # à augmenter quand le format du fichier change
 if os.path.exists(OUT) and time.time() - os.path.getmtime(OUT) < 7 * 86400 and '--force' not in sys.argv:
-    print('dette : à jour'); sys.exit(0)
+    try:
+        if json.load(open(OUT)).get('_v') == V:
+            print('dette : à jour'); sys.exit(0)
+    except ValueError:
+        pass
 
 ISO = json.load(open(os.path.join(ROOT, 'tools', 'iso3.json')))
 Y0 = datetime.date.today().year - 2
@@ -45,7 +50,7 @@ for a3, s in pct.items():
         out[a2]['cu'] = cu
 if len(out) < 120 or 'ch' not in out or 'us' not in out:
     sys.exit('dette : réponse inattendue du FMI (%d pays)' % len(out))
-res = {'_source': 'FMI, World Economic Outlook (GGXWDG_NGDP, NGDPD, LP)', '_maj': datetime.date.today().isoformat(), 'y': YS, 'c': dict(sorted(out.items()))}
+res = {'_v': V, '_source': 'FMI, World Economic Outlook (GGXWDG_NGDP, NGDPD, LP)', '_maj': datetime.date.today().isoformat(), 'y': YS, 'c': dict(sorted(out.items()))}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(res, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('dette :', len(out), 'pays, années', YS[0], '-', YS[-1])
