@@ -374,7 +374,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('#mtog [data-m]')
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest('#mapw [data-c][data-on]');if(el)mtip(el.dataset.c,e,0);else if(e.target.closest&&e.target.closest('#mapw')&&!e.target.closest('#mtip'))mtip(null)});
 
 const dnm=c=>cname(c),dab=c=>(MAB[lang]||{})[cname(c)]||cname(c);
-let DET=null,DM='tot',DSEL='',DTI=null;
+let DET=null,DM='tot',DSEL='',DTI=null,DTZ=null;
+function dguess(){const ok=c=>c&&DET&&DET.c[c]&&DET.c[c].d.some(v=>v!=null)?c:'';let c='';try{c=ok(localStorage.getItem('pda-dsel'))}catch(e){}
+ if(!c){try{c=ok((DTZ||{})[Intl.DateTimeFormat().resolvedOptions().timeZone])}catch(e){}}
+ if(!c)for(const l of(navigator.languages||[navigator.language||''])){const m=/[-_]([A-Za-z]{2})$/.exec(l||'');if(m&&(c=ok(m[1].toLowerCase())))break}
+ return c||(lang==='en'?'us':'ch')}
 function dnow(c){const D=DET,r=D.c[c];if(!r)return null;const now=new Date(),Y=now.getFullYear(),i=D.y.indexOf(Y-1),t0=Date.UTC(Y,0,1),t1=Date.UTC(Y+1,0,1),f=Math.min(1,Math.max(0,(now-t0)/(t1-t0)));
  const at=(arr)=>{if(i<0)return{v:null,s:0};let a=arr[i],b=arr[i+1];if(a==null&&b==null){for(let j=arr.length-1;j>=0;j--)if(arr[j]!=null)return{v:arr[j],s:0};return{v:null,s:0}}if(a==null)return{v:b,s:0};if(b==null)return{v:a,s:0};return{v:a+(b-a)*f,s:(b-a)/((t1-t0)/1000)}};
  const d=at(r.d),p=at(r.p),n=r.n?at(r.n):{v:null,s:0},j=D.y.indexOf(Y),yr=arr=>{if(!arr)return null;if(j>=0&&arr[j]!=null)return arr[j];for(let k=arr.length-1;k>=0;k--)if(arr[k]!=null)return arr[k];return null};
@@ -388,7 +392,7 @@ const dps=(s,cu)=>(s<0?'− ':'+ ')+damt(s*1e9,cu)+' '+t().detPs;
 const dmet=c=>{const x=dnow(c);if(!x)return null;return DM==='pc'?x.pc:DM==='pib'?x.p:x.d};
 const dfmt=(v,m)=>{const nl=lang==='en'?'en-GB':'fr-FR';if(m==='pib')return new Intl.NumberFormat(nl,{maximumFractionDigits:0}).format(v)+' %';if(m==='pc')return new Intl.NumberFormat(nl,{maximumFractionDigits:0}).format(v)+' $';return money(v*1000,'USD')};
 function detPage(){const T0=t();$('page').innerHTML=`<div id="dette"><h2>💰 ${esc(T0.detT)}</h2><p class="jsub">${esc(T0.detSub)}</p><div class="dbig"><div id="dsel"><small>${esc(T0.detHint)}</small></div></div><div class="mtog" id="dtog"></div><div id="dmapw" class="mapw"><p class="empty">${esc(T0.loading)}</p></div><div id="dleg" class="mleg"></div><h3 id="dtoph">${esc(T0.detTop)}</h3><ol id="dtop" class="mtop"></ol><p class="meth" id="dnote"></p></div>`;
- Promise.all([MAPD?Promise.resolve(MAPD):fetch('data/carte.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>MAPD=d),dload()]).then(()=>{if(!DSEL)DSEL=lang==='en'?'us':'ch';ddraw()}).catch(()=>{const w=$('dmapw');if(w)w.innerHTML=`<p class="empty">${esc(t().err)}</p>`})}
+ Promise.all([MAPD?Promise.resolve(MAPD):fetch('data/carte.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>MAPD=d),dload(),DTZ?Promise.resolve(DTZ):fetch('data/tz.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>DTZ=d)]).then(()=>{if(!DSEL)DSEL=dguess();ddraw()}).catch(()=>{const w=$('dmapw');if(w)w.innerHTML=`<p class="empty">${esc(t().err)}</p>`})}
 function ddraw(){const w=$('dmapw');if(!w||!MAPD||!DET)return;const T0=t();
  $('dtog').innerHTML=[['tot',T0.detTot],['pc',T0.detPc],['pib',T0.detPib]].map(([k,l])=>`<button data-dm="${k}" aria-pressed="${DM===k}">${esc(l)}</button>`).join('');
  const C=Object.keys(DET.c),vals=C.map(dmet).filter(v=>v>0).sort((a,b)=>a-b),br=[1,2,3,4,5].map(i=>vals[Math.floor(vals.length*i/6)]);
@@ -416,7 +420,7 @@ setTimeout(()=>dload().catch(()=>{const h=document.querySelector('.hdebt');if(h)
 function dtip(c,ev,pin){const tp=$('dtip'),w=$('dmapw');if(!tp)return;if(!c){tp.hidden=true;return}const T0=t(),x=dnow(c);
  const L=x&&x.n!=null;tp.innerHTML=`<b>${flag(rfl(c))} ${esc(dnm(c))}</b><br>`+(x&&x.d!=null?(L?`${esc(dloc(x.n,x.cu))} <small>(${esc(dfmt(x.d,'tot'))})</small><br>`:`${esc(dfmt(x.d,'tot'))}<br>`)+`${x.p!=null?esc(dfmt(x.p,'pib'))+' '+esc(T0.detPibL)+'<br>':''}${x.g!=null?esc(T0.detGdp.replace('{y}',x.gy))+' '+(L&&x.ng!=null?esc(dloc(x.ng,x.cu))+' <small>('+esc(dfmt(x.g,'tot'))+')</small>':esc(dfmt(x.g,'tot')))+'<br>':''}${x.pc!=null?(L&&x.pcl!=null?esc(damt(x.pcl,x.cu))+' <small>('+esc(dfmt(x.pc,'pc'))+')</small>':esc(dfmt(x.pc,'pc')))+' '+esc(T0.detPcL)+'<br>':''}<small>${L?esc(dps(x.ns,x.cu))+' ('+esc(dps(x.ds))+')':esc(dps(x.ds))}</small>`:esc(T0.detNone));
  tp.hidden=false;const r=w.getBoundingClientRect();let X=ev.clientX-r.left+14,Yy=ev.clientY-r.top+14;tp.style.left='0px';tp.style.top='0px';const tw=tp.offsetWidth,th=tp.offsetHeight;if(X+tw>r.width-6)X=Math.max(6,ev.clientX-r.left-tw-14);if(Yy+th>r.height-6)Yy=Math.max(6,ev.clientY-r.top-th-14);tp.style.left=(X+w.scrollLeft)+'px';tp.style.top=Yy+'px'}
-function dpick(c){DSEL=c;document.querySelectorAll('#dmapw .sel').forEach(e=>e.classList.remove('sel'));document.querySelectorAll(`#dmapw [data-c="${c}"]`).forEach(e=>e.classList.add('sel'));dsel();const d=$('dsel');if(d&&d.getBoundingClientRect().top<0)d.scrollIntoView({behavior:'smooth',block:'center'})}
+function dpick(c){DSEL=c;try{localStorage.setItem('pda-dsel',c)}catch(e){}document.querySelectorAll('#dmapw .sel').forEach(e=>e.classList.remove('sel'));document.querySelectorAll(`#dmapw [data-c="${c}"]`).forEach(e=>e.classList.add('sel'));dsel();const d=$('dsel');if(d&&d.getBoundingClientRect().top<0)d.scrollIntoView({behavior:'smooth',block:'center'})}
 document.addEventListener('click',e=>{const b=e.target.closest('#dtog [data-dm]');if(b){DM=b.dataset.dm;ddraw();return}
  const r=e.target.closest('#dtop [data-dc]');if(r){e.preventDefault();dpick(r.dataset.dc);$('dsel').scrollIntoView({behavior:'smooth',block:'center'});return}
  const el=e.target.closest('#dmapw [data-c]');if(el){if(!el.dataset.on){dtip(null);return}dpick(el.dataset.c);if(e.pointerType!=='mouse')dtip(el.dataset.c,e,1);return}
