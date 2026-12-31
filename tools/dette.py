@@ -8,7 +8,7 @@ import json, os, sys, time, datetime, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'dette.json')
-V = 2  # à augmenter quand le format du fichier change
+V = 3  # à augmenter quand le format du fichier change
 if os.path.exists(OUT) and time.time() - os.path.getmtime(OUT) < 7 * 86400 and '--force' not in sys.argv:
     try:
         if json.load(open(OUT)).get('_v') == V:
@@ -50,10 +50,12 @@ for a3, s in pct.items():
     lp = next((pop.get(a3, {}).get(str(y)) for y in reversed(YS) if pop.get(a3, {}).get(str(y))), None)
     loc = [round(s[str(y)] / 100 * ngdp[a3][str(y)], 3) if s.get(str(y)) is not None and ngdp.get(a3, {}).get(str(y)) is not None else None for y in YS]
     out[a2] = {'d': row, 'p': pc, 'l': lp}
+    out[a2]['g'] = [round(gdp[a3][str(y)], 3) if gdp[a3].get(str(y)) is not None else None for y in YS]
     cu = CUR.get(a2)
     if cu and cu != 'USD' and any(v is not None for v in loc):
         out[a2]['n'] = loc
         out[a2]['cu'] = cu
+        out[a2]['ng'] = [round(ngdp[a3][str(y)], 3) if ngdp.get(a3, {}).get(str(y)) is not None else None for y in YS]
 if len(out) < 120 or 'ch' not in out or 'us' not in out:
     sys.exit('dette : réponse inattendue du FMI (%d pays)' % len(out))
 res = {'_v': V, '_source': 'FMI, World Economic Outlook (GGXWDG_NGDP, NGDPD, LP)', '_maj': datetime.date.today().isoformat(), 'y': YS, 'c': dict(sorted(out.items()))}
