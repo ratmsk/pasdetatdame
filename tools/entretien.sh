@@ -9,6 +9,7 @@ for essai in 1 2 3 4 5; do
   git fetch -q origin main
   git reset -q --hard origin/main
   python tools/population.py || echo "population non mise à jour"
+  python tools/dette.py || echo "dette non mise à jour"
   python tools/photos.py
   if [ "$LIENS" = "oui" ]; then python tools/sources.py; fi
   python build_pages.py

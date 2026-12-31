@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Dette publique de chaque pays (FMI, World Economic Outlook), pour la page « Dette » du site.
+Indicateurs : GGXWDG_NGDP (dette brute des administrations publiques, % du PIB), NGDPD (PIB, milliards de dollars courants),
+LP (population, millions). Dette en milliards de dollars = % du PIB x PIB. Les valeurs sont celles de fin d'année ; la page
+fait avancer le compteur entre la fin de l'année passée et la prévision de fin d'année en cours.
+Écrit data/dette.json. Ne refait la requête que si le fichier a plus de 7 jours (ou avec --force). Tourne dans l'action « Entretien du site »."""
+import json, os, sys, time, datetime, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'data', 'dette.json')
+if os.path.exists(OUT) and time.time() - os.path.getmtime(OUT) < 7 * 86400 and '--force' not in sys.argv:
+    print('dette : à jour'); sys.exit(0)
+
+ISO = json.load(open(os.path.join(ROOT, 'tools', 'iso3.json')))
+Y0 = datetime.date.today().year - 2
+YS = list(range(Y0, Y0 + 5))
+BASE = 'https://www.imf.org/external/datamapper/api/v1/'
+
+def get(ind):
+    url = BASE + ind + '?periods=' + ','.join(map(str, YS))
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (pasdetatdame.org maintenance)', 'Accept': 'application/json'})
+    d = json.load(urllib.request.urlopen(req, timeout=90))
+    return d['values'][ind]
+
+pct, gdp, pop = get('GGXWDG_NGDP'), get('NGDPD'), get('LP')
+out = {}
+for a3, s in pct.items():
+    a2 = ISO.get(a3)
+    if not a2 or a3 not in gdp:
+        continue
+    row = []
+    for y in YS:
+        p, g = s.get(str(y)), gdp[a3].get(str(y))
+        row.append(round(p / 100 * g, 3) if p is not None and g is not None else None)
+    if sum(v is not None for v in row) < 2:
+        continue
+    pc = [round(s[str(y)], 1) if s.get(str(y)) is not None else None for y in YS]
+    lp = next((pop.get(a3, {}).get(str(y)) for y in reversed(YS) if pop.get(a3, {}).get(str(y))), None)
+    out[a2] = {'d': row, 'p': pc, 'l': lp}
+if len(out) < 120 or 'ch' not in out or 'us' not in out:
+    sys.exit('dette : réponse inattendue du FMI (%d pays)' % len(out))
+res = {'_source': 'FMI, World Economic Outlook (GGXWDG_NGDP, NGDPD, LP)', '_maj': datetime.date.today().isoformat(), 'y': YS, 'c': dict(sorted(out.items()))}
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+json.dump(res, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('dette :', len(out), 'pays, années', YS[0], '-', YS[-1])
