@@ -56,10 +56,12 @@ header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10p
 .lang{display:flex;border:2px solid #f3f1e8;border-radius:999px;overflow:hidden}
 .lang button{margin:0;border:0;border-radius:0;min-width:44px;padding:6px 10px;color:#f3f1e8;background:transparent;font-weight:800}
 .lang button[aria-pressed=true]{background:var(--yel);color:#111}
-nav{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
+nav{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-bottom:2px}
 nav a{flex:none;color:#f3f1e8;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:flex;align-items:center;border:2px solid transparent}
 nav a:hover{border-color:#f3f1e8}
 nav a[aria-current=true]{background:var(--yel);color:#111}
+@media(max-width:1000px){nav{gap:4px}nav a{font-size:12.5px;padding:6px 10px;min-height:34px}}
+@media(max-width:600px){header{position:static}nav a{font-size:12px;padding:5px 9px;min-height:30px;letter-spacing:.01em}}
 
 /* hero */
 .hero{background:#111114;color:#f3f1e8;border-top:1px solid #2a2a30;position:relative;overflow:hidden}
