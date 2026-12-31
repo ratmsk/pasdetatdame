@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dette publique de chaque pays (FMI, World Economic Outlook), pour la page « Dette » du site.
 Indicateurs : GGXWDG_NGDP (dette brute des administrations publiques, % du PIB), NGDPD (PIB, milliards de dollars courants),
-LP (population, millions). Dette en milliards de dollars = % du PIB x PIB. Les valeurs sont celles de fin d'année ; la page
+LP (population, millions), NGDP (PIB en monnaie nationale, milliards) pour la dette en monnaie locale (code de monnaie : tools/monnaies.json). Dette en milliards de dollars = % du PIB x PIB. Les valeurs sont celles de fin d'année ; la page
 fait avancer le compteur entre la fin de l'année passée et la prévision de fin d'année en cours.
 Écrit data/dette.json. Ne refait la requête que si le fichier a plus de 7 jours (ou avec --force). Tourne dans l'action « Entretien du site »."""
 import json, os, sys, time, datetime, urllib.request
@@ -22,7 +22,8 @@ def get(ind):
     d = json.load(urllib.request.urlopen(req, timeout=90))
     return d['values'][ind]
 
-pct, gdp, pop = get('GGXWDG_NGDP'), get('NGDPD'), get('LP')
+pct, gdp, pop, ngdp = get('GGXWDG_NGDP'), get('NGDPD'), get('LP'), get('NGDP')
+CUR = json.load(open(os.path.join(ROOT, 'tools', 'monnaies.json')))
 out = {}
 for a3, s in pct.items():
     a2 = ISO.get(a3)
@@ -36,7 +37,12 @@ for a3, s in pct.items():
         continue
     pc = [round(s[str(y)], 1) if s.get(str(y)) is not None else None for y in YS]
     lp = next((pop.get(a3, {}).get(str(y)) for y in reversed(YS) if pop.get(a3, {}).get(str(y))), None)
+    loc = [round(s[str(y)] / 100 * ngdp[a3][str(y)], 3) if s.get(str(y)) is not None and ngdp.get(a3, {}).get(str(y)) is not None else None for y in YS]
     out[a2] = {'d': row, 'p': pc, 'l': lp}
+    cu = CUR.get(a2)
+    if cu and cu != 'USD' and any(v is not None for v in loc):
+        out[a2]['n'] = loc
+        out[a2]['cu'] = cu
 if len(out) < 120 or 'ch' not in out or 'us' not in out:
     sys.exit('dette : réponse inattendue du FMI (%d pays)' % len(out))
 res = {'_source': 'FMI, World Economic Outlook (GGXWDG_NGDP, NGDPD, LP)', '_maj': datetime.date.today().isoformat(), 'y': YS, 'c': dict(sorted(out.items()))}
