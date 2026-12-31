@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dette publique de chaque pays (FMI, World Economic Outlook), pour la page « Dette » du site.
 Indicateurs : GGXWDG_NGDP (dette brute des administrations publiques, % du PIB), NGDPD (PIB, milliards de dollars courants),
-LP (population, millions), NGDP (PIB en monnaie nationale, milliards) pour la dette en monnaie locale (code de monnaie : tools/monnaies.json). Dette en milliards de dollars = % du PIB x PIB. Les valeurs sont celles de fin d'année ; la page
+LP (population, millions), PPPGDP x PPPEX (PIB en monnaie nationale, milliards) pour la dette en monnaie locale (code de monnaie : tools/monnaies.json). Dette en milliards de dollars = % du PIB x PIB. Les valeurs sont celles de fin d'année ; la page
 fait avancer le compteur entre la fin de l'année passée et la prévision de fin d'année en cours.
 Écrit data/dette.json. Ne refait la requête que si le fichier a plus de 7 jours (ou avec --force). Tourne dans l'action « Entretien du site »."""
 import json, os, sys, time, datetime, urllib.request
@@ -27,7 +27,13 @@ def get(ind):
     d = json.load(urllib.request.urlopen(req, timeout=90))
     return d['values'][ind]
 
-pct, gdp, pop, ngdp = get('GGXWDG_NGDP'), get('NGDPD'), get('LP'), get('NGDP')
+pct, gdp, pop = get('GGXWDG_NGDP'), get('NGDPD'), get('LP')
+# PIB en monnaie nationale = PIB en parité de pouvoir d'achat (PPPGDP) x taux de conversion PPA (PPPEX, monnaie nationale par dollar international)
+try:
+    ppg, ppx = get('PPPGDP'), get('PPPEX')
+    ngdp = {a: {y: ppg[a][y] * ppx[a][y] for y in ppg[a] if ppg[a].get(y) is not None and ppx.get(a, {}).get(y) is not None} for a in ppg if a in ppx}
+except Exception as e:
+    print('dette : pas de PIB en monnaie nationale', e); ngdp = {}
 CUR = json.load(open(os.path.join(ROOT, 'tools', 'monnaies.json')))
 out = {}
 for a3, s in pct.items():
