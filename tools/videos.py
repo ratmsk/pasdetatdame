@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Ajoute à data/videos.json les nouvelles vidéos de la chaîne YouTube (flux RSS public de la chaîne).
 Titre et description sont repris tels quels (champs t et d) ; les versions anglaises (te, de)
-sont ajoutées ensuite par la tâche quotidienne du site. Les vidéos déjà présentes ne sont jamais modifiées.
+sont ajoutées ensuite. Si le titre ou la description change sur YouTube, le site suit : t et d sont mis à jour
+et la vidéo est marquée "auto" pour que sa version anglaise soit refaite.
 Tourne dans l'action GitHub « Vidéos YouTube »."""
 import json, os, sys, urllib.request
 import xml.etree.ElementTree as ET
@@ -22,22 +23,34 @@ except Exception as e:
     sys.exit(0)
 
 D = json.load(open(VJ, encoding='utf-8'))
-have = {v.get('id') for v in D.get('videos', [])}
-new = []
+have = {v.get('id'): v for v in D.get('videos', [])}
+new, upd = [], []
 for e in root.findall('a:entry', NS):
     vid = (e.findtext('yt:videoId', '', NS) or '').strip()
-    if len(vid) != 11 or vid in have:
+    if len(vid) != 11:
         continue
     g = e.find('media:group', NS)
     title = (e.findtext('a:title', '', NS) or '').strip()
     desc = ((g.findtext('media:description', '', NS) if g is not None else '') or '').strip()
     pub = (e.findtext('a:published', '', NS) or '')[:10]
+    if vid in have:
+        v = have[vid]
+        if title and (v.get('t') != title or (desc and v.get('d') != desc)):
+            v['t'] = title
+            if desc:
+                v['d'] = desc
+            v['auto'] = True
+            upd.append(v)
+        continue
     new.append({'id': vid, 'date': pub, 't': title, 'd': desc, 'auto': True})
 
-if not new:
+if not new and not upd:
     print('vidéos : rien de nouveau')
     sys.exit(0)
 D.setdefault('videos', []).extend(new)
+if upd:
+    print('vidéos modifiées :', ', '.join(v['id'] + ' ' + v['t'] for v in upd))
 with open(VJ, 'w', encoding='utf-8') as f:
     json.dump(D, f, ensure_ascii=False, indent=1)
-print('vidéos ajoutées :', ', '.join(v['id'] + ' ' + v['t'] for v in new))
+if new:
+    print('vidéos ajoutées :', ', '.join(v['id'] + ' ' + v['t'] for v in new))
