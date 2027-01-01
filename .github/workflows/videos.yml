@@ -1,0 +1,34 @@
+name: Vidéos YouTube
+# Toutes les heures : ajoute à l'onglet Vidéos du site les nouvelles vidéos de la chaîne YouTube.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: videos
+  cancel-in-progress: false
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Nouvelles vidéos
+        run: |
+          git config user.name "site"
+          git config user.email "site@users.noreply.github.com"
+          for essai in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python tools/videos.py
+            git add data/videos.json
+            if git diff --cached --quiet; then echo "rien à enregistrer"; exit 0; fi
+            git commit -qm "Nouvelles vidéos YouTube"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep 15
+          done
+          exit 1
