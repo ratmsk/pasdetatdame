@@ -36,6 +36,19 @@ def size(url, w):
 
 
 done, fail, changed = 0, 0, False
+
+# Posts X dont l'image a été téléversée dans Buffer (adresse buffer-media-uploads) :
+# data/img-map.json donne l'adresse Unsplash d'origine (id du post -> adresse).
+MAP = os.path.join(ROOT, 'data', 'img-map.json')
+if os.path.exists(MAP):
+    M = json.load(open(MAP, encoding='utf-8'))
+    for p in P:
+        u = M.get(p.get('id'))
+        if u:
+            m = re.match(r'https://images\.unsplash\.com/(photo-[A-Za-z0-9_-]+)', u)
+            if m and p.get('img') != f'{SITE}/img/{m.group(1)}.jpg' and p.get('img') != u:
+                p['img'] = u
+                changed = True
 for p in P:
     img = p.get('img') or ''
     m = re.match(r'https://images\.unsplash\.com/(photo-[A-Za-z0-9_-]+)', img)
