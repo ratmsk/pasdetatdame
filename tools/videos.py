@@ -66,9 +66,9 @@ for v in V:
     l = lang(v)
     if l: v['l'] = l
 for a in V:
-    if a.get('l') != 'fr' or a.get('tw'): continue
+    if a.get('l') != 'fr' or a.get('tw') or a.get('notw'): continue  # notw : vidéo à ne jamais associer
     for b in V:
-        if b.get('l') != 'en' or b.get('tw'): continue
+        if b.get('l') != 'en' or b.get('tw') or b.get('notw'): continue
         da, db = day(a), day(b)
         if da and db and abs((da - db).days) <= 3 and len(names(a) & names(b)) >= 2:
             a['tw'], b['tw'] = b['id'], a['id']
