@@ -49,17 +49,31 @@ if not new and not upd:
     sys.exit(0)
 D.setdefault('videos', []).extend(new)
 
-# Langue de la vidéo d'après le préfixe du titre (« FR - » / « EN - »).
-# Une même vidéo publiée en français et en anglais reste deux vidéos distinctes sur le site (décidé le 02.01.2027) :
-# pas d'association des deux versions.
+# Langue de la vidéo d'après le préfixe du titre (« FR - » / « EN - ») et appariement des versions
+# française et anglaise d'une même vidéo (publiées à 3 jours d'écart au plus, mêmes noms propres).
+# Le site n'affiche alors que la version dans sa langue (décidé le 02.01.2027) ; une vidéo sans autre version reste sur les deux sites.
 import re
+from datetime import date
 def lang(v):
     m = re.match(r'\s*(FR|EN)\s*[-–—:]\s', v.get('t', ''))
     return m.group(1).lower() if m else None
+def names(v):
+    return set(re.findall(r'\b[A-ZÀ-Ý][a-zà-ÿ]{2,}(?:\s+(?:von\s+)?[A-ZÀ-Ý][a-zà-ÿ]{2,})+', v.get('d', '')))
+def day(v):
+    try: return date.fromisoformat(v.get('date', ''))
+    except Exception: return None
 V = D['videos']
 for v in V:
     l = lang(v)
     if l: v['l'] = l
+for a in V:
+    if a.get('l') != 'fr' or a.get('tw') or a.get('notw'): continue  # notw : vidéo à ne jamais associer
+    for b in V:
+        if b.get('l') != 'en' or b.get('tw') or b.get('notw'): continue
+        da, db = day(a), day(b)
+        if da and db and abs((da - db).days) <= 3 and len(names(a) & names(b)) >= 2:
+            a['tw'], b['tw'] = b['id'], a['id']
+            break
 if upd:
     print('vidéos modifiées :', ', '.join(v['id'] + ' ' + v['t'] for v in upd))
 with open(VJ, 'w', encoding='utf-8') as f:
