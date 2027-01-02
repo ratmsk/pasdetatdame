@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ajoute à data/videos.json les nouvelles vidéos de la chaîne YouTube (flux RSS public de la chaîne).
 Titre et description sont repris tels quels (champs t et d) ; les versions anglaises (te, de)
-sont ajoutées ensuite. Si le titre ou la description change sur YouTube, le site suit : t et d sont mis à jour
+sont ajoutées ensuite (et, au besoin, tf / dfr : titre et description affichés sur le site en français). Si le titre ou la description change sur YouTube, le site suit : t et d sont mis à jour
 et la vidéo est marquée "auto" pour que sa version anglaise soit refaite.
 Tourne dans l'action GitHub « Vidéos YouTube »."""
 import json, os, sys, urllib.request
