@@ -468,7 +468,7 @@ function navOvf(){const n=$('nav');if(!n)return;n.classList.remove('ovf');let f=
 // ---------- Vidéos pédagogiques ----------
 let VID=null;
 function vidPage(){const T0=t();$('page').innerHTML=`<div id="vid"><h2>🎬 ${esc(T0.vidT)}</h2><p class="jsub">${esc(T0.vidSub)}</p><div id="vgrid"></div></div>`;
- (VID?Promise.resolve(VID):fetch('data/videos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>VID=d)).then(vidDraw).catch(()=>{VID={videos:[]};vidDraw()})}
+ (VID?Promise.resolve(VID):fetch('data/videos.json?v='+Math.floor(Date.now()/60000)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>VID=d)).then(vidDraw).catch(()=>{VID={videos:[]};vidDraw()})}
 function vidDraw(){const T0=t(),g=$('vgrid');if(!g)return;const L=(VID.videos||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id||'')&&!(lang==='en'?(x.l==='fr'&&x.a!=='en'):(x.tw&&x.l==='en'))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const en=lang==='en';
 
  if(!L.length){g.innerHTML=`<p class="vnone">${esc(T0.vidNone)}</p>`;return}
